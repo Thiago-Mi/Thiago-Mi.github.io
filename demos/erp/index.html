@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corporate ERP</title>
+<meta name="description" content="Working demo: approval flow by role, a history you can travel through, and a race between database strategies.">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../base.css">
+<style>
+#flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;margin:6px 0 10px}#flow:before{content:"";position:absolute;left:10%;right:10%;top:13px;height:8px;background:var(--l1)}
+#flow li{position:relative;text-align:center;font-weight:600;font-size:.95rem;line-height:1.2}#flow i{display:block;width:34px;height:34px;margin:0 auto 8px;border-radius:50%;background:#fff;border:5px solid var(--ink)}#flow .on i{background:var(--ink)}#flow .on{font-weight:850}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+#acts{display:grid;gap:10px}#acts div{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+#now{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}#now b{display:block;font-size:clamp(1.6rem,3.2vw,2.6rem);font-weight:850;line-height:1.1;transition:color .2s}
+#hist .future{opacity:.38}
+.lane{display:grid;gap:6px}.lane p{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}.lane p b{font-size:1.6rem;font-weight:850}.lane i{height:18px;transform-origin:left;min-width:3px}
+@media(max-width:560px){#flow{grid-template-columns:minmax(0,1fr);gap:8px}#flow:before{left:13px;right:auto;top:12px;bottom:12px;width:8px;height:auto}#flow li{display:flex;gap:12px;align-items:center;text-align:left}#flow i{margin:0}}
+</style>
+</head>
+<body>
+<header id="bar"></header>
+<main>
+<section id="head"></section>
+<section class="part">
+  <h2 data-pt="Um contrato, três papéis">One contract, three roles</h2>
+  <p class="lead" data-pt="Leve o contrato do rascunho ao encerramento. Cada passo pertence a um papel, e o sistema diz o que falta antes de você tentar.">Take the contract from draft to closing. Each step belongs to a role, and the system says what is missing before you try.</p>
+  <div class="split wide">
+    <div class="panel"><ol id="flow"></ol><h3 data-pt="Você é">You are</h3><div id="roles" class="seg"></div>
+      <div><label class="check"><input type="checkbox" id="doc"><span data-pt="Minuta anexada">Draft document attached</span></label><label class="check"><input type="checkbox" id="tasks"><span data-pt="Entregas concluídas">Deliveries completed</span></label></div>
+      <div id="acts" aria-live="polite"></div></div>
+    <div class="panel"><h3 data-pt="Registro">Log</h3><ol id="log" class="log"></ol><button id="reset" class="pill" type="button" data-pt="Recomeçar">Start over</button></div>
+  </div>
+</section>
+<section class="part">
+  <h2 data-pt="Volte no tempo">Travel back in time</h2>
+  <p class="lead" data-pt="Nenhuma linha é alterada ou apagada. Por isso dá para saber como o contrato estava em qualquer mês, mesmo depois de uma correção.">No row is ever changed or deleted. That is how you can tell what the contract looked like in any month, even after a correction.</p>
+  <div class="split">
+    <div class="panel"><label class="range"><span data-pt="Ver o contrato no mês">See the contract in month</span><output id="o-month"></output><input id="month" type="range" min="1" max="24" value="12"></label><div id="now" aria-live="polite"></div>
+      <h3 data-pt="Incluir uma mudança">Add a change</h3>
+      <form id="add" class="fields"><label><span data-pt="Mês">Month</span><select id="a-month"></select></label><label><span data-pt="Campo">Field</span><select id="a-field"></select></label><label><span data-pt="Novo valor">New value</span><input id="a-value" type="text" size="8" maxlength="16" required></label><button class="main" type="submit" data-pt="Gravar">Save</button></form>
+      <p id="a-msg" class="note" aria-live="polite"></p></div>
+    <div class="panel scroll"><table id="hist"><thead><tr><th>#</th><th data-pt="Mês">Month</th><th data-pt="Campo">Field</th><th data-pt="Valor">Value</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+<section class="part">
+  <h2 data-pt="A lista está lenta. A culpa é da rede?">The list is slow. Is the network to blame?</h2>
+  <p class="lead" data-pt="A mesma tela, com a mesma rede, feita de três jeitos. A corrida roda no tempo real de cada um.">Same screen, same network, built in three ways. The race runs in the real time of each one.</p>
+  <div class="split">
+    <form id="race" class="panel">
+      <label class="range"><span data-pt="Contratos na tela">Contracts on screen</span><output id="o-rows"></output><input id="r-rows" type="range" min="10" max="200" step="10" value="100"></label>
+      <label class="range"><span data-pt="Tempo de cada ida ao banco">Time of each trip to the database</span><output id="o-ms"></output><input id="r-ms" type="range" min="5" max="50" step="5" value="30"></label>
+      <div id="lanes" class="panel" style="padding:0;border:0"></div><button class="main" type="submit" data-pt="Correr em tempo real">Race in real time</button></form>
+    <div class="panel"><h3 data-pt="O código de cada um">The code for each</h3><div id="ways" class="seg"></div><pre id="way"></pre><h3 data-pt="O que chega ao banco">What reaches the database</h3><pre id="calls" class="dark"></pre></div>
+  </div>
+</section>
+<section id="stops"></section><section id="others"></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

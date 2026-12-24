@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Management dashboards</title>
+<meta name="description" content="Working demo: a dashboard where each user sees only their own scope, and the server shows why.">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../base.css">
+<style>
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.kpis b{display:block;font-size:clamp(1.7rem,3.6vw,3rem);font-weight:850;line-height:1.05}
+#months{display:flex;align-items:flex-end;gap:6px;height:190px}#months div{flex:1;display:grid;grid-template-rows:1fr auto auto;height:100%;text-align:center;font-size:.85rem;font-weight:600}#months i{align-self:end;background:var(--l0);height:calc(var(--v)*100%);transition:height .35s cubic-bezier(.2,.8,.2,1)}
+#ents{display:grid;gap:6px}#ents button{display:grid;grid-template-columns:5em 1fr 4em;gap:12px;align-items:center;width:100%;min-height:44px;font-weight:600}#ents i{height:24px;background:#E4E4E9}#ents i:before{content:"";display:block;height:100%;width:calc(var(--v)*100%);background:var(--l0);transition:width .35s}#ents [aria-pressed=true]{font-weight:850}#ents button:hover span{text-decoration:underline}#ents b{text-align:right}
+@media(max-width:560px){#months b{display:none}}
+</style>
+</head>
+<body>
+<header id="bar"></header>
+<main>
+<section id="head"></section>
+<section class="part">
+  <h2 data-pt="O mesmo endereço, uma visão por pessoa">Same address, one view per person</h2>
+  <p class="lead" data-pt="Troque de usuário e de filtro. À direita aparece o que o servidor fez para responder.">Switch users and filters. The right side shows what the server did to answer.</p>
+  <div class="split wide">
+    <div class="panel">
+      <h3 data-pt="Entrar como">Sign in as</h3><div id="users" class="seg"></div>
+      <div class="fields"><label><span data-pt="De">From</span><select id="from"></select></label><label><span data-pt="Até">To</span><select id="to"></select></label><label><span data-pt="Tema">Topic</span><select id="topic"></select></label></div>
+      <div id="view" aria-live="polite">
+        <div class="kpis"><p><b id="k1"></b><span data-pt="solicitações">requests</span></p><p><b id="k2"></b><span data-pt="no prazo">on time</span></p><p><b id="k3"></b><span data-pt="dias, em média">days on average</span></p></div>
+      </div>
+      <div id="charts" class="panel" style="padding:0;border:0">
+        <h3 data-pt="Solicitações por mês">Requests per month</h3><div id="months"></div>
+        <h3 data-pt="Por entidade: clique para detalhar">By entity: click to drill down</h3><div id="ents"></div>
+        <div class="scroll"><table><thead><tr id="cols"></tr></thead><tbody id="rows"></tbody></table></div>
+      </div>
+      <p id="none" class="empty" hidden></p>
+    </div>
+    <div class="panel stay"><h3 data-pt="O que o servidor fez">What the server did</h3><span id="st" class="status"></span><p id="how"></p><pre id="sql"></pre><pre id="par"></pre></div>
+  </div>
+</section>
+<section class="part">
+  <h2 data-pt="Tente ver o que não pode">Try to see what you may not</h2>
+  <p class="lead" data-pt="São pedidos feitos direto ao servidor, sem passar pela tela. É assim que um acesso indevido acontece de verdade.">These requests go straight to the server, skipping the screen. That is how improper access really happens.</p>
+  <div class="split"><div class="panel"><div id="attacks" class="seg"></div></div><div class="panel"><pre id="req" class="dark"></pre><span id="ast" class="status"></span><p id="awhy" aria-live="polite"></p></div></div>
+</section>
+<section id="stops"></section><section id="others"></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

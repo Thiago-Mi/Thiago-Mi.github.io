@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public Transparency Platform</title>
+<meta name="description" content="Working demo: assess a public body, carry out the plan with evidence and issue the report.">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../base.css">
+<style>
+.medal{--c:var(--soft);width:148px;height:148px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-content:center;text-align:center;line-height:1.15;transition:background .25s;justify-self:center}.medal b{font-weight:850;font-size:1.35rem}.medal span{font-weight:650}.medal[data-level="1"]{--c:#A1542A}.medal[data-level="2"]{--c:#5D6B7E}.medal[data-level="3"]{--c:var(--l2)}
+.sum{font-weight:650;font-size:1.12rem}
+#tasks>li{border-top:2px solid var(--ink);padding:16px 0;display:grid;gap:10px}#tasks>li:last-child{border-bottom:2px solid var(--ink)}
+#tasks .top{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#tasks .top b{font-size:1.15rem}#tasks .top .status{margin-left:auto}
+#tasks form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}#tasks form label{flex:1 1 280px;font-weight:600;font-size:.95rem;display:grid;gap:4px}#tasks .err{color:#B00020;font-weight:650}
+#tasks .proof{overflow-wrap:anywhere}
+#paper{background:#fff;border:2px solid var(--ink);padding:clamp(18px,4vw,56px);display:grid;gap:18px;max-width:900px}#paper h3{font-size:clamp(1.5rem,3vw,2.2rem);letter-spacing:-.015em}#paper h4{margin-top:6px}#paper td:last-child{overflow-wrap:anywhere}
+@media print{#bar,main>section:not(#rep),#rep>:not(#paper){display:none!important}#rep{padding:0;background:#fff}#paper{border:0;padding:0;max-width:none}body{font-size:12pt}}
+</style>
+</head>
+<body>
+<header id="bar"></header>
+<main>
+<section id="head"></section>
+<section class="part">
+  <h2 data-pt="1. Avalie">1. Assess</h2>
+  <p class="lead" data-pt="Escolha um órgão e marque o que ele já publica. O selo sai de uma regra: sem os itens essenciais, nenhuma nota resolve.">Pick a public body and tick what it already publishes. The seal comes from a rule: without the essential items, no score will do.</p>
+  <div class="split wide"><div class="panel"><div id="orgs" class="seg"></div><ul id="crit" class="demo-list"></ul></div>
+    <div class="panel stay" aria-live="polite"><div id="seal" class="medal"><b></b><span></span></div><p id="why" class="sum"></p><a class="pill" href="#plan" style="justify-self:start;text-decoration:none;display:inline-flex;align-items:center" data-pt="Ir para o plano">Go to the plan</a></div></div>
+</section>
+<section class="part" id="plan">
+  <h2 data-pt="2. Cumpra o plano">2. Carry out the plan</h2>
+  <p class="lead" data-pt="Cada item que falta virou uma tarefa com setor e prazo. Para concluir, informe o endereço público onde o item foi publicado.">Every missing item became a task with a department and a deadline. To complete one, give the public address where the item was published.</p>
+  <div class="panel"><div class="fields"><label><span data-pt="Setor">Department</span><select id="sector"></select></label><p id="count" class="sum" aria-live="polite"></p></div><ol id="tasks"></ol></div>
+</section>
+<section class="part" id="rep">
+  <h2 data-pt="3. Emita o relatório">3. Issue the report</h2>
+  <p class="lead" data-pt="O documento se escreve com o que você fez acima.">The document writes itself from what you did above.</p>
+  <button id="print" class="main" type="button" style="margin-bottom:22px" data-pt="Imprimir ou salvar em PDF">Print or save as PDF</button>
+  <article id="paper"></article>
+</section>
+<section class="part">
+  <h2 data-pt="Espie o vizinho">Peek at the neighbour</h2>
+  <p class="lead" data-pt="Todos os órgãos usam o mesmo sistema e o mesmo banco. Entre por um deles e peça uma tarefa de outro.">Every public body uses the same system and the same database. Sign in as one and ask for another one’s task.</p>
+  <div class="split"><div class="panel"><h3 data-pt="Você entrou por">You signed in as</h3><div id="who" class="seg"></div><h3 data-pt="Pedir a tarefa número">Ask for task number</h3><div id="ids" class="seg"></div></div>
+    <div class="panel" aria-live="polite"><pre id="req" class="dark"></pre><span id="st" class="status"></span><p id="st-why"></p></div></div>
+</section>
+<section id="stops"></section><section id="others"></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

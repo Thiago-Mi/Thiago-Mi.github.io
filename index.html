@@ -1,127 +1,246 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Portfólio de Thiago Miranda Aboboreira: desenvolvimento full stack, dados e IA.">
-  <title>Thiago Miranda Aboboreira | Portfólio</title>
-  <link rel="stylesheet" href="css/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-pt="Thiago Miranda Aboboreira: full stack, dados e IA">Thiago Miranda Aboboreira: full stack, data and AI</title>
+<meta name="description" content="Playable portfolio of Thiago Miranda Aboboreira: a short medieval RPG with one boss per area, plus working demos of the systems.">
+<meta property="og:title" content="Thiago Miranda Aboboreira: full stack, data and AI">
+<meta property="og:description" content="A short medieval RPG: beat four bosses and try every system.">
+<meta property="og:image" content="https://thiago-mi.github.io/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'><path d='M2 1h12v8h-1v2h-1v2h-2v1H9v1H7v-1H6v-1H4v-2H3V9H2z' fill='%2317142E'/><path d='M3 2h10v7h-1v2h-2v2H9v1H7v-1H6v-2H4V9H3z' fill='%23F2B82E'/><path d='M4 3h8v5h-1v2H9v2H7v-2H5V8H4z' fill='%232F56D9'/><path d='M7 3h2v9H7zM4 5h8v2H4z' fill='%23fff'/></svg>">
+<link rel="preload" href="fonts/mona.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jersey.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <p>full-stack :: data :: ai</p>
+<a class="skip" href="#sistemas" data-pt="Pular para o conteúdo">Skip to content</a>
+<header id="bar">
+  <a class="me" href="#topo">Thiago Miranda</a>
+  <nav aria-label="Sections" data-pt-label="Seções">
+    <a href="#sistemas" data-pt="Sistemas">Systems</a>
+    <a href="#ecg" data-pt="Pesquisa">Research</a>
+    <a href="#caminho" data-pt="Arquitetura">Architecture</a>
+    <a href="#contato" data-pt="Contato">Contact</a>
+  </nav>
+  <div class="tools">
+    <button id="sound" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l6 5V4L8 9z"/><path class="wave" d="M17.5 8.5q3 3.5 0 7M20 6q5 6 0 12"/></svg><span>Sound off</span></button>
+    <button id="theme" type="button">Night</button>
+    <button id="lang" type="button" lang="pt-BR">Português</button>
+  </div>
+</header>
+
+<main>
+<section id="topo" aria-label="Introductory game" data-pt-label="Jogo de apresentação">
+  <canvas id="world" role="img" aria-label="A pixel art knight faces four bosses, one for each area of the portfolio. The same content is available as text below." data-pt-label="Um cavaleiro em pixel art enfrenta quatro chefes, um para cada área do portfólio. O mesmo conteúdo está em texto logo abaixo."></canvas>
+  <div id="fx" aria-hidden="true"></div>
+
+  <div id="hero">
     <h1>Thiago Miranda Aboboreira</h1>
-    <p>
-      Construo sistemas de ponta a ponta: modelagem de dados, API, interface, infraestrutura e modelos de IA.
-      Fecho Engenharia de Computação no CEFET-MG.
-    </p>
-    <nav>
-      <a href="#sobre">Sobre</a>
-      <a href="#sistemas">Sistemas</a>
-      <a href="#pesquisa">Pesquisa</a>
-      <a href="#curso">Curso de Git</a>
-      <a href="#contato">Contato</a>
-    </nav>
-  </header>
+    <p data-doc data-pt="Construo sistemas de gestão de ponta a ponta: dados, API, interface e IA. Para lugares onde todo número precisa ter explicação.">I build management systems end to end: data, API, interface and AI. For places where every number has to be explained.</p>
+    <div id="menu" class="win">
+      <button id="play" class="main" type="button" data-pt="Jogar">Play</button>
+      <button id="how" type="button" data-pt="Como jogar">How to play</button>
+      <button id="play-mute" type="button" data-pt="Jogar sem som">Play muted</button>
+      <a href="#sistemas" data-pt="Ver o trabalho">See the work</a>
+    </div>
+  </div>
 
-  <main>
-    <section id="sobre">
-      <h2>Sobre mim</h2>
-      <p>
-        Trabalho principalmente com software de gestão para organizações que operam sob regulação: ambientes em que
-        o número precisa ser auditável, o acesso precisa ser segmentado e o documento gerado precisa ter validade formal.
-      </p>
-      <p>
-        Estudo Engenharia de Computação no CEFET-MG, campus Divinópolis, com pesquisa em visão computacional aplicada
-        a sinais clínicos.
-      </p>
-    </section>
+  <div id="battle" hidden>
+    <div id="foe" class="win"><small id="foe-area"></small><b id="foe-name"></b><div class="bar" id="foe-hp"><i></i></div></div>
+    <div id="cmd" class="win">
+      <div class="top">
+        <p id="talk" aria-live="polite"></p>
+        <div id="me"><span><span data-pt="Vida">Health</span> <b id="me-num">100</b></span><div class="bar" id="me-hp"><i></i></div><span data-pt="Foco">Focus</span><div id="me-focus" role="img"></div></div>
+      </div>
+      <div id="moves"></div>
+      <div class="foot"><label><input type="checkbox" id="auto"> <span data-pt="Acertar o tempo por mim">Time the hits for me</span></label><button id="how2" type="button" data-pt="Como jogar">How to play</button><button id="quit" type="button" data-pt="Sair do jogo">Quit</button></div>
+    </div>
+  </div>
 
-    <section id="sistemas">
-      <h2>Sistemas</h2>
-      <p>
-        Os sistemas abaixo foram desenvolvidos sob contrato e o código é privado. Aqui estão o propósito e a
-        arquitetura, sem identificação de clientes ou dados de operação.
-      </p>
+  <div id="help" class="win sheet" hidden role="dialog" aria-modal="true" aria-labelledby="help-t">
+    <h2 id="help-t" data-pt="Como jogar">How to play</h2>
+    <ol>
+      <li><canvas aria-hidden="true"></canvas><b data-pt="Escolha um golpe">Pick a move</b><p data-pt="Quatro armas. Cada chefe teme uma delas.">Four weapons. Each boss fears one of them.</p></li>
+      <li><canvas aria-hidden="true"></canvas><b data-pt="Acerte o tempo">Strike on time</b><p data-pt="Aperte espaço, clique ou toque quando o anel fechar. O golpe sai mais forte.">Press space, click or tap when the ring closes. You hit harder.</p></li>
+      <li><canvas aria-hidden="true"></canvas><b data-pt="Bloqueie no tempo">Block on time</b><p data-pt="O mesmo anel aparece no ataque do chefe. Bloqueio perfeito não tira vida.">Same ring when the boss attacks. A perfect block takes no damage.</p></li>
+      <li><canvas aria-hidden="true"></canvas><b data-pt="Cuide do foco">Mind your focus</b><p data-pt="Cada golpe gasta 1 de foco, e Defender devolve 2. Itens não gastam o turno.">A move costs 1 focus, Defend gives 2 back. Items don’t use your turn.</p></li>
+    </ol>
+    <div class="row"><button id="help-go" class="main" type="button"></button><button id="help-close" type="button" data-pt="Voltar ao menu">Back to menu</button><p class="keys" data-pt="Teclado: setas escolhem, espaço confirma, 1 a 6 são atalhos.">Keyboard: arrows choose, space confirms, 1 to 6 are shortcuts.</p></div>
+  </div>
+  <div id="loot" class="win sheet" hidden role="dialog" aria-labelledby="loot-name">
+    <div class="get"><div id="loot-pic"></div><div><small data-pt="Você ganhou">You got</small><h2 id="loot-name"></h2><p id="loot-does"></p></div></div>
+    <p><b id="loot-proj"></b><br><span id="loot-line"></span></p>
+    <div class="row"><button id="loot-go" class="main" type="button">Next boss</button><a id="loot-see" href="#erp" data-pt="Ver este projeto">See this project</a></div>
+  </div>
+  <div id="lost" class="win sheet" hidden role="dialog" aria-labelledby="lost-t">
+    <h2 id="lost-t" data-pt="Você caiu, mas só por enquanto">You fell, but only for now</h2>
+    <p data-pt="Tente de novo: o chefe volta batendo mais fraco. Apertar na hora certa com o escudo anula o dano.">Try again: the boss hits softer now. Pressing at the right time with the shield cancels the damage.</p>
+    <div class="row"><button id="retry" class="main" type="button" data-pt="Levantar">Get up</button><a href="#sistemas" data-pt="Ir para os projetos">Go to the projects</a></div>
+  </div>
+  <div id="end" class="win sheet" hidden role="dialog" aria-labelledby="end-t">
+    <h2 id="end-t" data-pt="O reino está em ordem">The kingdom is in order</h2>
+    <div id="end-pics"></div>
+    <dl><div><dt data-pt="Turnos">Turns</dt><dd id="end-turns"></dd></div><div><dt data-pt="Golpes perfeitos">Perfect hits</dt><dd id="end-crits"></dd></div><div><dt data-pt="Defesas perfeitas">Perfect blocks</dt><dd id="end-parries"></dd></div></dl>
+    <p data-pt="Tudo que está na sua mochila eu construí de verdade. O próximo passo é uma conversa.">Everything in your bag is something I really built. Next step is a conversation.</p>
+    <div class="row"><a id="end-mail" class="main" href="mailto:engcmpthiagom@gmail.com" data-pt="Escrever para mim">Write to me</a><a href="#sistemas" data-pt="Testar os sistemas">Try the systems</a><button id="again" type="button" data-pt="Jogar de novo">Play again</button></div>
+  </div>
+</section>
 
-      <article>
-        <h3>Plataforma de Transparência Pública</h3>
-        <p>SaaS multitenant para órgãos públicos. Consolida avaliação externa e autoavaliação interna, gera o diagnóstico
-          e o plano anual de ação, distribui responsabilidades por setor e prazo e emite relatórios oficiais em PDF.</p>
-        <p>Stack: Django, DRF, PostgreSQL, Celery, Angular, React, Tailwind, Docker.</p>
-      </article>
+<section id="sistemas" class="intro">
+  <h2 data-pt="Cinco sistemas. Todos funcionam aqui.">Five systems. All of them work here.</h2>
+  <p data-pt="Os originais foram feitos sob contrato e o código é privado. Aqui estão versões pequenas da ideia central de cada um, com dados inventados. Pode mexer.">The originals were built under contract and their code is private. These are small working versions of the central idea in each one, with made-up data. Go ahead and touch them.</p>
+</section>
 
-      <article>
-        <h3>Módulo de Escuta Social</h3>
-        <p>Ouvidoria integrada à plataforma de transparência. Importa manifestações de cidadãos, propõe classificação
-          automática por tema com um classificador determinístico e monitora portais públicos comparando o publicado com
-          o que a norma exige.</p>
-        <p>Stack: Python, Playwright, PostgreSQL, processamento de linguagem determinístico.</p>
-      </article>
+<section id="transparencia" class="lab">
+  <div class="say">
+    <h3 data-pt="Plataforma de Transparência Pública">Public Transparency Platform</h3>
+    <p data-doc data-pt="Atende vários órgãos públicos num sistema multitenant, cada um isolado dos outros. Lê as avaliações externa e interna, monta o plano de ação do ano, divide as tarefas por setor e prazo e emite o relatório oficial.">It serves many public bodies in a single multitenant system, each one isolated from the others. It reads the external and internal assessments, writes the yearly action plan, splits tasks by department and deadline, and issues the official report.</p>
+    <p data-doc data-pt="Antes, a equipe produzia documento à mão. Agora ela executa o plano, e cada decisão fica guardada para a auditoria.">Before, the team produced documents by hand. Now it carries out the plan, and every decision is kept for the audit.</p>
+    <p class="stack" data-doc>Django, DRF, PostgreSQL, Celery, Angular, React, Tailwind, Docker</p>
+  </div>
+  <div class="demo">
+    <h4 data-pt="Marque o que já foi publicado">Tick what has been published</h4>
+    <ul id="crit"></ul>
+    <div class="result">
+      <div id="seal" data-level="0"><b></b><span></span></div>
+      <div aria-live="polite"><p id="plan-why"></p><ol id="plan"></ol></div>
+    </div>
+  </div>
+</section>
 
-      <article>
-        <h3>ERP corporativo</h3>
-        <p>Contratos, financeiro, fiscal e comercial. Controla o ciclo de vida do contrato, apura comissionamento, emite e
-          concilia documentos fiscais e acompanha o funil comercial, com uma fonte única de verdade.</p>
-        <p>Stack: SQL Server, T-SQL, Django, FastAPI, React, Docker, OAuth2/OIDC.</p>
-      </article>
+<section id="escuta" class="lab">
+  <div class="say">
+    <h3 data-pt="Módulo de Escuta Social">Social Listening Module</h3>
+    <p data-doc data-pt="Importa o que o cidadão relata à ouvidoria, sugere um ou mais temas para cada mensagem e confere se os portais públicos mostram o que a norma exige.">It imports what citizens report to the ombudsman, suggests one or more topics for each message, and checks whether public portals show what the law requires.</p>
+    <p data-doc data-pt="A classificação segue regras abertas. Quando ela afeta alguém, dá para apontar a palavra exata que levou à decisão.">Classification follows open rules. When it affects someone, you can point at the exact word behind the decision.</p>
+    <p class="stack" data-doc>Python, Playwright, PostgreSQL</p>
+  </div>
+  <div class="demo">
+    <h4><label for="msg" data-pt="Escreva uma reclamação">Write a complaint</label></h4>
+    <div class="ex" id="msg-ex"><span data-pt="Exemplos">Examples</span></div>
+    <textarea id="msg" rows="3" maxlength="400"></textarea>
+    <h4 data-pt="O que o sistema leu">What the system read</h4>
+    <p id="msg-out"></p>
+    <ul id="themes" aria-live="polite"></ul>
+  </div>
+</section>
 
-      <article>
-        <h3>Plataforma de IA</h3>
-        <p>Busca semântica e resposta assistida sobre acervo próprio. Indexa documentos em vetores, responde citando a
-          base que sustentou a resposta e reconhece quando a base não cobre a pergunta em vez de inventar.</p>
-        <p>Stack: FastAPI, pgvector, Ollama, LiteLLM, DSPy, Oracle Cloud, GitHub Actions.</p>
-      </article>
+<section id="erp" class="lab">
+  <div class="say">
+    <h3 data-pt="ERP corporativo">Corporate ERP</h3>
+    <p data-doc data-pt="Acompanha o contrato da prospecção ao encerramento: aditivos, reajustes, comissões, notas fiscais e conciliação.">It follows a contract from first contact to closing: amendments, yearly adjustments, commissions, invoices and reconciliation.</p>
+    <p data-doc data-pt="Planilhas soltas viraram uma fonte única. O financeiro fecha o mês sabendo de onde veio cada valor.">Separate spreadsheets became a single source. Finance closes the month knowing where each figure came from.</p>
+    <p class="stack" data-doc>SQL Server, T-SQL, Django, FastAPI, React, Docker, OAuth2/OIDC</p>
+  </div>
+  <div class="demo">
+    <h4 data-pt="Mude o contrato e escolha um mês">Change the contract and pick a month</h4>
+    <form id="erp-form">
+      <label><span data-pt="Valor mensal">Monthly amount</span><output data-for="base"></output><input type="range" name="base" min="10000" max="90000" step="1000" value="40000"></label>
+      <label><span data-pt="Reajuste anual">Yearly adjustment</span><output data-for="raise"></output><input type="range" name="raise" min="0" max="12" step="0.5" value="4.5"></label>
+      <label><span data-pt="Aditivo">Amendment</span><output data-for="add"></output><input type="range" name="add" min="0" max="25" step="1" value="15"></label>
+      <label><span data-pt="Aditivo entra no">Amendment takes effect</span><output data-for="addMonth"></output><input type="range" name="addMonth" min="2" max="36" value="8"></label>
+      <svg id="erp-chart" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <label class="wide"><span data-pt="Mês para explicar">Month to explain</span><output data-for="month"></output><input type="range" name="month" min="1" max="36" value="27"></label>
+    </form>
+    <div aria-live="polite"><p id="erp-value"></p><ol id="erp-trace"></ol></div>
+  </div>
+</section>
 
-      <article>
-        <h3>Dashboards de gestão</h3>
-        <p>Do protótipo analítico ao sistema de produção. Consolida dados de bancos corporativos e ferramentas de gestão
-          em visões por papel, com recorte automático por entidade e perfil de quem está olhando.</p>
-        <p>Stack: Angular, Django, SQL Server, ng-zorro, REST APIs.</p>
-      </article>
-    </section>
+<section id="ia" class="lab">
+  <div class="say">
+    <h3 data-pt="Plataforma de IA">AI Platform</h3>
+    <p data-doc data-pt="Responde perguntas sobre documentos próprios e mostra o trecho que sustenta cada resposta. Quando a base não cobre o assunto, diz isso em vez de inventar.">It answers questions over a private document base and shows the passage behind each answer. When the base does not cover the subject, it says so instead of making something up.</p>
+    <p data-doc data-pt="Assunto sensível roda em modelo local, em servidores ARM. A nuvem entra só onde precisa, e o custo fica previsível. A busca por significado usa pgvector.">Sensitive subjects run on local models on ARM servers. The cloud is used only where needed, so cost stays predictable. pgvector handles the search by meaning.</p>
+    <p class="stack" data-doc>FastAPI, pgvector, Ollama, LiteLLM, DSPy, Oracle Cloud, GitHub Actions</p>
+  </div>
+  <div class="demo">
+    <h4><label for="q" data-pt="Pergunte algo a esta página">Ask this page something</label></h4>
+    <form id="ask"><input id="q" name="q" type="text" maxlength="160" autocomplete="off"><button class="main" type="submit" data-pt="Perguntar">Ask</button></form>
+    <div class="ex" id="ask-ex"></div>
+    <div id="answer" aria-live="polite"></div>
+    <p class="note" data-pt="Esta demonstração é uma busca por palavras (BM25) no seu navegador, sem modelo de linguagem. A plataforma real busca por significado e redige a resposta.">This demo is a word search (BM25) running in your browser, with no language model. The real platform searches by meaning and writes the answer.</p>
+  </div>
+</section>
 
-    <section id="pesquisa">
-      <h2>Pesquisa</h2>
-      <h3>Geração de ECG sintético para diagnósticos raros</h3>
-      <p>Trabalho de conclusão de curso em Engenharia de Computação. Datasets de eletrocardiograma são severamente
-        desbalanceados: as classes clinicamente mais críticas são as que têm menos exemplos. A proposta é gerar exemplos
-        sintéticos das classes minoritárias para reequilibrar o treino e medir o ganho real sobre os classificadores.</p>
-      <p>Stack: TensorFlow, Keras, Python, Django, React, LaTeX.</p>
-    </section>
+<section id="dashboards" class="lab">
+  <div class="say">
+    <h3 data-pt="Dashboards de gestão">Management dashboards</h3>
+    <p data-doc data-pt="Juntam bancos corporativos e ferramentas de gestão numa visão por papel. Cada gestor abre o mesmo endereço e vê só o que é dele.">They bring corporate databases and management tools together in one view per role. Each manager opens the same address and sees only what is theirs.</p>
+    <p data-doc data-pt="O que nasceu como protótipo de analista virou sistema com controle de acesso, testes e publicação.">What started as an analyst’s prototype became a system with access control, tests and deployment.</p>
+    <p class="stack" data-doc>Angular, Django, SQL Server, ng-zorro, REST</p>
+  </div>
+  <div class="demo">
+    <h4 data-pt="Entre como">Sign in as</h4>
+    <div id="roles" class="seg"></div>
+    <p class="big"><b id="dash-total"></b> <span data-pt="atendimentos no mês">requests this month</span></p>
+    <ul id="bars"></ul>
+    <p><code id="dash-sql"></code></p>
+    <p id="dash-note" class="note" aria-live="polite"></p>
+  </div>
+</section>
 
-    <section id="formacao">
-      <h2>Formação</h2>
-      <p>Engenharia de Computação, CEFET-MG, campus Divinópolis (em conclusão).</p>
-    </section>
+<section id="ecg" class="wide" data-boss="specter">
+  <h2 data-pt="A pesquisa: ensinar à máquina o que ela quase nunca vê">The research: teaching a machine what it rarely sees</h2>
+  <div class="cols">
+    <p data-doc data-pt="Nas bases de eletrocardiograma, as doenças mais graves são as que têm menos exemplos. É nelas que o classificador falha, e é nelas que errar custa mais.">In electrocardiogram datasets, the most serious conditions are the ones with the fewest examples. That is where the classifier fails, and where failing costs the most.</p>
+    <p data-doc data-pt="Meu trabalho de conclusão no CEFET-MG gera exames sintéticos de ECG dessas classes raras e mede se o classificador melhora de verdade, com comparação A/B e teste de significância estatística.">My final thesis at CEFET-MG generates synthetic ECG exams of those rare classes and measures whether the classifier really improves, with A/B comparison and statistical significance testing.</p>
+  </div>
+  <canvas id="ecg-cv" role="img" aria-label="Synthetic electrocardiogram trace" data-pt-label="Traçado de eletrocardiograma sintético"></canvas>
+  <div class="quiz">
+    <p id="ecg-say" aria-live="polite"></p>
+    <div id="ecg-opts"></div>
+    <div class="row"><button id="ecg-next" type="button"></button><b id="ecg-score"></b></div>
+  </div>
+  <p class="note" data-pt="Cada traçado é gerado na hora por uma fórmula, para ilustrar. Não é o modelo do trabalho e não tem uso clínico.">Each trace is generated on the spot by a formula, for illustration. It is not the thesis model and has no clinical use.</p>
+  <p class="stack" data-doc>TensorFlow, Keras, Python, Django, React, LaTeX</p>
+</section>
 
-    <section id="curso">
-      <h2>Repositórios do curso de Git e GitHub</h2>
-      <ul>
-        <li>
-          <a href="https://github.com/Thiago-Mi/portfolio-git">portfolio-git</a>:
-          ciclo de vida local, desfazendo erros, branches e merge.
-        </li>
-        <li>
-          <a href="https://github.com/Thiago-Mi/projeto-equipe">projeto-equipe</a>:
-          trabalho em equipe com issues, pull requests e code review.
-        </li>
-      </ul>
-    </section>
+<section id="caminho" class="wide" data-boss="golem">
+  <h2 data-pt="Por trás da tela">Behind the screen</h2>
+  <p data-pt="As mesmas quatro camadas sustentam todos esses sistemas. Escolha um pedido e acompanhe.">The same four layers hold up all of these systems. Pick a request and follow it.</p>
+  <div id="flows" class="seg"></div>
+  <ol id="layers">
+    <li><b data-pt="Interface">Interface</b><span>Angular, React</span></li>
+    <li><b data-pt="Aplicação">Application</b><span>Django, FastAPI, Celery</span></li>
+    <li><b data-pt="Dados">Data</b><span>PostgreSQL, SQL Server, pgvector</span></li>
+    <li><b data-pt="Inteligência">Intelligence</b><span>LiteLLM, Ollama, DSPy</span></li>
+  </ol>
+  <ol id="log"></ol>
+</section>
 
-    <section id="contato">
-      <h2>Contato</h2>
-      <p>Aberto a oportunidades full stack e de dados/IA, e a projetos sob demanda.</p>
-      <ul>
-        <li>E-mail: <a href="mailto:engcmpthiagom@gmail.com">engcmpthiagom@gmail.com</a></li>
-        <li>LinkedIn: <a href="https://www.linkedin.com/in/thiago-ma/">linkedin.com/in/thiago-ma</a></li>
-        <li>GitHub: <a href="https://github.com/Thiago-Mi">github.com/Thiago-Mi</a></li>
-      </ul>
-    </section>
-  </main>
+<section id="principios" class="wide">
+  <h2 data-pt="O que aprendi com sistema em produção">What running systems in production taught me</h2>
+  <div class="learn">
+    <dl>
+      <div><dt data-pt="Número não sai de modelo de linguagem">Numbers don’t come from a language model</dt><dd data-doc data-pt="Nota, selo e prazo saem de regra que se testa e se audita. A IA entra onde a resposta é texto.">Scores, seals and deadlines come from rules you can test and audit. AI comes in where the answer is text.</dd></div>
+      <div><dt data-pt="Dado real antes de “pronto”">Real data before “done”</dt><dd data-doc data-pt="Teste sintético prova que o código roda. Só dado real prova que o modelo está certo.">A synthetic test proves the code runs. Only real data proves the model fits the business.</dd></div>
+      <div><dt data-pt="Isolamento se confere tela a tela">Isolation is checked screen by screen</dt><dd data-doc data-pt="Inclusive nas janelas de diálogo. Filtro vazio nunca pode virar acesso a tudo.">Dialogs included. An empty filter can never mean access to everything.</dd></div>
+      <div><dt data-pt="Build de produção antes do commit">Production build before the commit</dt><dd data-doc data-pt="Verificador de tipos e testes deixam passar erro de template. O build pega.">Type checks and tests miss template errors. The build catches them.</dd></div>
+    </dl>
+    <form id="trips" class="demo">
+      <h4 data-pt="A rede está lenta? Conte as viagens antes">Is the network slow? Count the trips first</h4>
+      <label><span data-pt="Linhas na tela">Rows on screen</span><output data-o="rows"></output><input type="range" name="rows" min="10" max="300" step="10" value="100"></label>
+      <label><span data-pt="Cada ida ao banco">Each trip to the database</span><output data-o="ms"></output><input type="range" name="ms" min="5" max="120" step="5" value="40"></label>
+      <p><span><b id="trip-an"></b> <span data-pt="viagens, uma por linha">trips, one per row</span></span><b id="trip-a"></b></p><i class="full"></i>
+      <p><span><b>1</b> <span data-pt="viagem, tudo junto">trip, everything together</span></span><b id="trip-b"></b></p><i id="trip-bar"></i>
+    </form>
+  </div>
+</section>
 
-  <footer>
-    <p>Portfólio publicado com GitHub Pages.</p>
-  </footer>
+<section id="contato" class="wide">
+  <h2 data-pt="Vamos conversar?">Shall we talk?</h2>
+  <p data-doc data-pt="Estou concluindo Engenharia de Computação no CEFET-MG, em Divinópolis. Aberto a vagas de full stack, dados e IA, e a projetos sob demanda.">I am finishing Computer Engineering at CEFET-MG, in Divinópolis, Brazil. Open to full stack, data and AI roles, and to freelance projects.</p>
+  <div class="row"><a class="main" href="mailto:engcmpthiagom@gmail.com">engcmpthiagom@gmail.com</a><a href="https://www.linkedin.com/in/thiago-ma/">LinkedIn</a><a href="https://github.com/Thiago-Mi">GitHub</a></div>
+</section>
+</main>
+
+<footer>
+  <p data-pt="Pixel art e trilha geradas por código, no navegador. Sem framework, sem arquivo de som, sem rastreador.">Pixel art and soundtrack generated by code, in the browser. No framework, no sound files, no trackers.</p>
+  <p><span data-pt="Curso de Git no CEFET-MG:">Git course at CEFET-MG:</span> <a href="https://github.com/Thiago-Mi/portfolio-git">portfolio-git</a>, <a href="https://github.com/Thiago-Mi/projeto-equipe">projeto-equipe</a></p>
+</footer>
+<script type="module" src="main.js"></script>
 </body>
 </html>

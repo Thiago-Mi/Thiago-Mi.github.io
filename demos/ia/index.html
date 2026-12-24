@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Platform</title>
+<meta name="description" content="Working demo: follow each step of an answer with sources, add documents and measure the quality.">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../base.css">
+<style>
+#ask{align-items:stretch}#ask input{flex:1 1 240px}
+#path{display:grid;gap:0}#path>li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding-bottom:26px;position:relative}#path>li:not(:last-child):before{content:"";position:absolute;left:17px;top:34px;bottom:0;width:10px;background:var(--l3)}
+#path>li>i{width:44px;height:44px;border-radius:50%;background:#fff;border:5px solid var(--ink);display:grid;place-items:center;font:850 1.05rem/1 Mona;position:relative}#path .stopped>i{background:#B00020;border-color:#B00020;color:#fff}#path>li>div{display:grid;gap:10px;padding-top:8px}
+.hits{display:grid;gap:10px}.hits li{border:2px solid #D9D9DE;padding:12px 14px;display:grid;gap:6px}.hits .used{border-color:var(--l3)}.hits .meter{display:grid;grid-template-columns:1fr 3.2em;gap:10px;align-items:center;font-weight:700}.meter i{height:10px;background:#E4E4E9}.meter i:before{content:"";display:block;height:100%;width:calc(var(--v)*100%);background:var(--l3)}
+#path .final{font-size:1.2rem;font-weight:600;line-height:1.45}.no-answer{font-size:1.6rem;font-weight:850;line-height:1.15}
+#docs{display:flex;flex-wrap:wrap;gap:8px}#docs li{padding:6px 14px;border:2px solid var(--ink);border-radius:20px;font-weight:650;display:flex;gap:10px;align-items:center}#docs .mine{background:var(--l3);color:#fff;border-color:var(--l3)}#docs button{font-weight:800;min-width:28px;min-height:28px;text-align:center}
+.score{font-size:clamp(3rem,8vw,5.4rem);font-weight:850;line-height:1}
+#exam td:last-child{font-weight:700}
+</style>
+</head>
+<body>
+<header id="bar"></header>
+<main>
+<section id="head"></section>
+<section class="part">
+  <h2 data-pt="Pergunte e acompanhe o caminho">Ask, and follow the path</h2>
+  <p class="lead" data-pt="A base são os textos deste portfólio. Cada parada mostra o que aconteceu antes de a resposta aparecer.">The knowledge base is the text of this portfolio. Each stop shows what happened before the answer appeared.</p>
+  <div class="panel"><form id="ask"><input id="q" type="text" maxlength="200" autocomplete="off" aria-label="Your question" data-pt-label="Sua pergunta"><button class="main" type="submit" data-pt="Perguntar">Ask</button></form><div id="tips" class="seg"></div><ol id="path" aria-live="polite"></ol>
+    <p class="note" data-pt="Aqui não há modelo de linguagem: a resposta é o próprio trecho encontrado, e a busca por semelhança compara grupos de letras. Na plataforma real, um modelo compara significados e outro redige.">There is no language model here: the answer is the passage itself, and the similarity search compares groups of letters. On the real platform, one model compares meanings and another writes.</p></div>
+</section>
+<section class="part">
+  <h2 data-pt="Ensine algo novo">Teach it something new</h2>
+  <p class="lead" data-pt="Inclua um texto e pergunte sobre ele logo em seguida. Nada sai do seu navegador.">Add a text and ask about it right away. Nothing leaves your browser.</p>
+  <div class="split"><form id="add" class="panel"><label style="font-weight:600;display:grid;gap:4px"><span data-pt="Título">Title</span><input id="d-title" type="text" maxlength="60"></label><label style="font-weight:600;display:grid;gap:4px"><span data-pt="Texto">Text</span><textarea id="d-text" rows="6" maxlength="20000"></textarea></label><button class="main" type="submit" data-pt="Incluir na base">Add to the base</button><p id="d-msg" aria-live="polite" style="font-weight:650"></p></form>
+    <div class="panel"><h3 data-pt="O que está na base">What is in the base</h3><ul id="docs"></ul><p id="size" class="note"></p></div></div>
+</section>
+<section class="part">
+  <h2 data-pt="Meça antes de confiar">Measure before you trust</h2>
+  <p class="lead" data-pt="Doze perguntas com gabarito, e quatro delas não têm resposta na base. Exigência baixa faz o sistema inventar. Exigência alta faz ele se calar.">Twelve questions with an answer key, and four of them have no answer in the base. Too lenient, and the system makes things up. Too strict, and it goes silent.</p>
+  <div class="split"><div class="panel"><p class="score" id="score"></p><p id="verdict" style="font-weight:650" aria-live="polite"></p><label class="range"><span data-pt="Exigência para responder">Strictness to answer</span><output id="o-min"></output><input id="min" type="range" min="5" max="95" step="5" value="45"></label><label class="range"><span data-pt="Trechos por resposta">Passages per answer</span><output id="o-many"></output><input id="many" type="range" min="1" max="4" value="2"></label><p class="note" data-pt="Os dois ajustes valem também para as perguntas lá em cima.">Both settings also apply to the questions at the top.</p></div>
+    <div class="panel scroll"><table id="exam"><thead><tr><th data-pt="Pergunta">Question</th><th data-pt="Resultado">Result</th></tr></thead><tbody></tbody></table></div></div>
+</section>
+<section id="stops"></section><section id="others"></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -7,5 +7,5 @@ export function setLang(l) {
   for (const n of document.querySelectorAll('[data-pt-label]')) { n._enl ??= n.getAttribute('aria-label'); n.setAttribute('aria-label', pt ? n.dataset.ptLabel : n._enl); }
   document.dispatchEvent(new Event('langchange'));
 }
-// português só quando a pessoa pede: pelo link (?lang=pt) ou pelo botão, que fica lembrado
-export const firstLang = () => { const q = new URLSearchParams(location.search).get('lang'); if (q) return q; try { return localStorage.idioma || 'en'; } catch { return 'en'; } };
+// português só quando a pessoa pede: pelo link (?lang=pt) ou pelo botão, que vale até fechar a aba
+export const firstLang = () => { const q = new URLSearchParams(location.search).get('lang'); if (q) return q; try { return sessionStorage.idioma || 'en'; } catch { return 'en'; } };

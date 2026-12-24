@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Listening Module</title>
+<meta name="description" content="Working demo: import messages, change the rules that sort them, and check a public portal.">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../base.css">
+<style>
+.steps{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#topics{display:grid;gap:4px}#topics button{display:grid;grid-template-columns:8.6em 1fr 2em;gap:12px;align-items:center;min-height:44px;width:100%;font-weight:600}#topics i{height:20px;background:#E4E4E9}#topics i:before{content:"";display:block;height:100%;width:calc(var(--v)*100%);background:var(--l1);transition:width .35s}#topics b{text-align:right}#topics [aria-pressed=true]{font-weight:850}#topics button:hover span{text-decoration:underline}
+#list{max-height:560px;overflow:auto}#list li{padding:14px 4px;border-top:1px solid #D9D9DE;display:grid;gap:8px}#list p{overflow-wrap:anywhere;line-height:1.6}#list .tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}#list .hand{background:#fff;color:#B00020;box-shadow:inset 0 0 0 2px #B00020}
+#words{display:flex;flex-wrap:wrap;gap:6px}#words button{min-height:36px;padding:2px 12px;border-radius:18px;background:#F1F1F4;font-weight:600}#words button:hover{background:#B00020;color:#fff}
+#portal{border:2px solid var(--ink);background:#fff}#portal header{background:#1D4F7A;color:#fff;padding:12px 16px;font-weight:700}#portal nav{display:flex;flex-wrap:wrap;gap:6px 18px;padding:12px 16px;border-bottom:1px solid #D9D9DE}#portal nav a{color:#1D4F7A;font-weight:600}#portal>div{padding:14px 16px;display:grid;gap:12px;font-size:.96rem}#portal .hit{outline:4px solid #FFD23F;outline-offset:2px}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600}
+#result li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #D9D9DE}#result .status{min-width:88px;text-align:center}#result small{color:var(--soft);display:block;font-size:.92rem}#result em{font-style:normal;font-weight:750}
+</style>
+</head>
+<body>
+<header id="bar"></header>
+<main>
+<section id="head"></section>
+<section class="part">
+  <h2 data-pt="1. Importe as mensagens">1. Import the messages</h2>
+  <p class="lead" data-pt="Cada canal exporta de um jeito. Escolha um exemplo ou cole o seu: tudo entra no mesmo formato, sem repetição. Nada sai do seu navegador.">Every channel exports in its own way. Pick an example or paste your own: everything lands in the same format, without repeats. Nothing leaves your browser.</p>
+  <div class="panel"><div id="samples" class="seg"></div><label for="raw" style="font-weight:700" data-pt="Conteúdo a importar">Content to import</label><textarea id="raw" rows="6" maxlength="60000" spellcheck="false"></textarea><div class="steps"><button id="load" class="main" type="button" data-pt="Importar">Import</button><p id="loaded" aria-live="polite" style="font-weight:650"></p></div></div>
+</section>
+<section class="part" id="read">
+  <h2 data-pt="2. Leia por tema">2. Read by topic</h2>
+  <p class="lead" data-pt="A palavra marcada é a que levou ao tema. Mensagem sem tema vai para uma pessoa.">The highlighted word is the one that led to the topic. Messages with no topic go to a person.</p>
+  <div class="split"><div class="panel"><div id="topics"></div></div>
+    <div class="panel"><label class="fields" style="display:grid;gap:4px;font-weight:600"><span data-pt="Buscar nas mensagens">Search messages</span><input id="find" type="search" maxlength="60"></label><p id="shown" class="note" aria-live="polite"></p><ul id="list" tabindex="0"></ul></div></div>
+</section>
+<section class="part">
+  <h2 data-pt="3. Mude uma regra">3. Change a rule</h2>
+  <p class="lead" data-pt="Quem conhece o assunto ajusta as palavras, sem chamar um programador. Antes de gravar, o sistema diz quantas mensagens mudam de tema.">People who know the subject adjust the words, with no programmer needed. Before saving, the system says how many messages change topic.</p>
+  <div class="split"><div class="panel"><label class="fields" style="font-weight:600"><span data-pt="Tema">Topic</span><select id="rule"></select></label><p class="note" data-pt="Clique em uma palavra para retirar.">Click a word to remove it.</p><div id="words"></div></div>
+    <form id="new" class="panel"><label style="font-weight:600;display:grid;gap:4px"><span data-pt="Nova palavra. Um * no fim aceita qualquer terminação.">New word. A * at the end accepts any ending.</span><input id="word" type="text" maxlength="30" autocomplete="off"></label><p id="effect" aria-live="polite" style="font-weight:650;min-height:3em"></p><div class="steps"><button class="main" type="submit" data-pt="Gravar palavra">Save word</button><button id="undo" class="pill" type="button" data-pt="Voltar às regras iniciais">Restore the original rules</button></div></form></div>
+</section>
+<section class="part">
+  <h2 data-pt="4. Verifique o portal">4. Check the portal</h2>
+  <p class="lead" data-pt="Um robô abre a página como um cidadão e procura o que a norma pede. Estrague ou conserte o portal e verifique de novo.">A robot opens the page like a citizen would and looks for what the rules ask for. Break or fix the portal and check again.</p>
+  <div class="split"><div class="panel"><div id="faults"></div><div id="portal"></div></div>
+    <div class="panel"><button id="run" class="main" type="button" data-pt="Verificar agora">Check now</button><p id="round" style="font-weight:650" aria-live="polite"></p><ol id="result"></ol></div></div>
+</section>
+<section id="stops"></section><section id="others"></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

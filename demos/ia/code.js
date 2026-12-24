@@ -1,4 +1,8 @@
 export default [
+['Python', ['Corta os documentos em trechos, com um pouco de sobra entre um e outro.', 'Splits documents into passages, with a little overlap between them.'], `def split(text: str, size: int = 90, overlap: int = 15) -> Iterator[str]:
+    words = text.split()
+    for start in range(0, max(len(words) - overlap, 1), size - overlap):
+        yield " ".join(words[start:start + size])`],
 ['FastAPI', ['Recebe a pergunta e devolve a resposta aos poucos, já com as fontes.', 'Takes the question and streams the answer back, sources included.'], `@router.post("/ask")
 async def ask(body: Question, user: CurrentUser):
     passages = await retrieve(body.text, allowed=user.collections)

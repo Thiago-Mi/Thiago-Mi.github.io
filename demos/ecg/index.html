@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ECG research</title>
-<meta name="description" content="Working demo: read synthetic ECG exams, train a classifier in the browser and test whether synthetic data really helps.">
+<meta name="description" content="Working demo: read ECG exams, stop bad synthetic ones with a criteria gate, train a classifier and test whether synthetic data really helps.">
 <link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../base.css">
 <style>
 canvas{display:block;width:100%;height:clamp(200px,24vw,300px);border:2px solid var(--ink);background:linear-gradient(#F2B6BE 1px,transparent 1px),linear-gradient(90deg,#F2B6BE 1px,transparent 1px),linear-gradient(#FADFE2 1px,transparent 1px),linear-gradient(90deg,#FADFE2 1px,transparent 1px),#fff;background-size:60px 60px,60px 60px,12px 12px,12px 12px,auto}
@@ -17,6 +17,9 @@ svg.plot{display:block;width:100%;height:auto;overflow:visible}svg.plot text{fon
 .ab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.ab b{display:block;font-size:clamp(1.9rem,4vw,3.2rem);font-weight:850;line-height:1.05}
 #verdict{font-size:1.2rem;font-weight:750;line-height:1.35}
 @media(max-width:699px){#opts{grid-template-columns:1fr 1fr}#matrix th,#matrix td{font-size:clamp(.66rem,3vw,.93rem);padding:9px 2px}}
+#batch{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px}#batch button{border:3px solid var(--l2);background:#fff;padding:0;position:relative;min-height:52px}#batch svg{display:block;width:100%;height:auto}#batch path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linejoin:round}#batch .no{border-color:#B00020;background:#FBE9EB}#batch .no:after{content:"✕";position:absolute;right:4px;top:0;font-weight:900;color:#B00020}#batch [aria-pressed=true]{outline:4px solid var(--ink);outline-offset:1px}#batch button:hover{outline:3px solid var(--l0)}
+#checks li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #D9D9DE;font-weight:600}#checks em{font-style:normal;color:var(--soft)}#checks .status{min-width:84px;text-align:center}#tally{font-size:1.2rem;font-weight:750;line-height:1.36}
+@media(max-width:699px){#batch{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#batch .no:after{font-size:.8rem}#batch button{min-height:44px;display:grid;align-items:center}}
 </style>
 </head>
 <body>
@@ -29,19 +32,25 @@ svg.plot{display:block;width:100%;height:auto;overflow:visible}svg.plot text{fon
   <div class="panel"><canvas id="trace" role="img" aria-label="Synthetic electrocardiogram trace" data-pt-label="Traçado de eletrocardiograma sintético"></canvas><p id="say" aria-live="polite"></p><div id="opts"></div><div class="row2"><button id="next" class="main" type="button"></button><b id="points"></b></div></div>
 </section>
 <section class="part">
-  <h2 data-pt="2. Treine um classificador">2. Train a classifier</h2>
+  <h2 data-pt="2. Barre o exame ruim">2. Stop the bad exam</h2>
+  <p class="lead" data-pt="Um gerador erra: cria fibrilação com ritmo regular, ritmo normal sem onda P. É a ideia central do meu projeto final: um portão de regras fixas confere cada exame antes de ele entrar no treino.">Generators make mistakes: fibrillation with a regular rhythm, a normal rhythm with no P wave. This is the core idea of my final project: a gate of fixed rules checks each exam before it enters the training set.</p>
+  <div class="panel"><div id="which" class="seg"></div><label class="range" style="max-width:460px"><span data-pt="Exames com defeito no gerador">Faulty exams from the generator</span><output id="o-bad"></output><input id="bad" type="range" min="0" max="80" step="5" value="30"></label><button id="make" class="main" type="button" data-pt="Gerar outro lote">Generate another batch</button><p id="tally" aria-live="polite"></p><div id="batch"></div></div>
+  <div class="split" style="margin-top:20px"><div class="panel"><h3 data-pt="O exame escolhido">The chosen exam</h3><canvas id="picked" role="img" aria-label="Chosen synthetic exam" data-pt-label="Exame sintético escolhido"></canvas></div><div class="panel"><h3 data-pt="O que o portão conferiu">What the gate checked</h3><ul id="checks"></ul><p id="ruling" style="font-weight:700" aria-live="polite"></p><p class="note" data-pt="Critérios simplificados para esta página. No projeto, seguem a diretriz da Sociedade Brasileira de Cardiologia.">Criteria simplified for this page. In the project, they follow the Brazilian Society of Cardiology guideline.</p></div></div>
+</section>
+<section class="part">
+  <h2 data-pt="3. Treine um classificador">3. Train a classifier</h2>
   <p class="lead" data-pt="O treino acontece agora, no seu navegador: 240 exames, sete medidas de cada traçado e 40 voltas. A prova usa 200 exames que ele nunca viu.">Training happens right now, in your browser: 240 exams, seven measurements per trace and 40 passes. The test uses 200 exams it has never seen.</p>
   <div class="split"><div class="panel"><label class="range"><span data-pt="Ruído no exame">Noise in the exam</span><output id="o-noise"></output><input id="noise" type="range" min="0" max="20" value="10"></label><button id="train" class="main" type="button" data-pt="Treinar">Train</button><p id="step" class="note" aria-live="polite"></p><svg id="loss" class="plot" viewBox="0 0 480 200" role="img" aria-label="Training error per pass" data-pt-label="Erro do treino por volta"></svg></div>
     <div class="panel"><p class="score" id="acc">–</p><p id="acc-say" style="font-weight:650"></p><div class="scroll"><table id="matrix"></table></div></div></div>
   <div id="after" class="split" style="margin-top:20px" hidden><div class="panel"><h3 data-pt="Um exame novo para ele">A new exam for it</h3><canvas id="fresh" role="img" aria-label="Exam read by the classifier" data-pt-label="Exame lido pelo classificador"></canvas><button id="again" class="pill" type="button" style="justify-self:start" data-pt="Outro exame">Another exam</button></div><div class="panel"><h3 data-pt="O palpite dele">Its guess</h3><ul id="guess" class="bars"></ul><p id="guess-say" style="font-weight:650" aria-live="polite"></p></div></div>
 </section>
 <section class="part">
-  <h2 data-pt="3. O exame sintético ajuda mesmo?">3. Do synthetic exams really help?</h2>
-  <p class="lead" data-pt="É a pergunta do meu trabalho, em miniatura. Escolha uma doença rara, com poucos exames para treinar. São 20 rodadas: em cada uma, dois classificadores fazem a mesma prova, e só um recebeu exames sintéticos.">This is my thesis question, in miniature. Pick a rare condition, with few exams to train on. There are 20 rounds: in each, two classifiers take the same test, and only one was given synthetic exams.</p>
+  <h2 data-pt="4. O exame sintético ajuda mesmo?">4. Do synthetic exams really help?</h2>
+  <p class="lead" data-pt="Passar no portão não basta: falta provar que ajuda. Escolha uma doença rara, com poucos exames para treinar. São 20 rodadas: em cada uma, dois classificadores fazem a mesma prova, e só um recebeu exames sintéticos.">Passing the gate is not enough: it still has to help. Pick a rare condition, with few exams to train on. There are 20 rounds: in each, two classifiers take the same test, and only one was given synthetic exams.</p>
   <div class="split"><form id="exp" class="panel"><label class="fields" style="font-weight:600"><span data-pt="Ritmo raro">Rare rhythm</span><select id="rare"></select></label><label class="range"><span data-pt="Exames raros para treinar">Rare exams to train on</span><output id="o-few"></output><input id="few" type="range" min="3" max="40" value="5"></label><label class="range"><span data-pt="Ruído no exame">Noise in the exam</span><output id="o-n2"></output><input id="n2" type="range" min="0" max="20" value="12"></label><button class="main" type="submit" data-pt="Rodar o experimento">Run the experiment</button><p id="prog" class="note" aria-live="polite"></p>
-      <p class="note" data-pt="Aqui o sintético é a mistura de dois exames raros de verdade. No trabalho, uma rede neural gera o traçado inteiro.">Here a synthetic exam is a blend of two real rare ones. In the thesis, a neural network generates the whole trace.</p></form>
+      <p class="note" data-pt="Aqui o sintético é a mistura de dois exames raros de verdade. Na pesquisa, redes ACGAN e de difusão geram o exame.">Here a synthetic exam is a blend of two real rare ones. In the research, ACGAN and diffusion networks generate the exam.</p></form>
     <div class="panel"><div class="ab"><p><b id="a" style="color:var(--soft)">–</b><span data-pt="dos raros achados, sem sintéticos">of rare ones found, without synthetic exams</span></p><p><b id="b" style="color:var(--l3)">–</b><span data-pt="dos raros achados, com sintéticos">of rare ones found, with synthetic exams</span></p></div><svg id="pairs" class="plot" viewBox="0 0 480 220" role="img" aria-label="Rare exams found in each round, without and with synthetic exams" data-pt-label="Exames raros achados em cada rodada, sem e com sintéticos"></svg><p id="verdict" aria-live="polite"></p><p id="pval" class="note"></p></div></div>
-  <p class="note" style="margin-top:18px" data-pt="Esta página é uma ilustração. O modelo do trabalho é outro.">This page is an illustration. The thesis uses a different model.</p>
+  <p class="note" style="margin-top:18px" data-pt="Esta página é uma ilustração. A pesquisa usa redes neurais que leem o exame como imagem.">This page is an illustration. The research uses neural networks that read the exam as an image.</p>
 </section>
 <section id="stops"></section><section id="others"></section>
 </main>

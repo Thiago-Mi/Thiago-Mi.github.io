@@ -7,7 +7,7 @@ export const words = s => (fold(s).match(/[a-z0-9][a-z0-9+#]*/g) || []).filter(w
 // corta em frases e junta até o tamanho pedido: nenhum trecho perde o documento de origem
 export function split(doc, max = 45) {
   const out = []; let cur = [];
-  for (const s of doc.text.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]*\s*/g) || []) { const w = s.trim().split(' '); if (cur.length && cur.length + w.length > max) { out.push(cur); cur = []; } cur = cur.concat(w); while (cur.length > max * 2) { out.push(cur.slice(0, max)); cur = cur.slice(max); } }
+  for (const s of doc.text.replace(/\s+/g, ' ').trim().match(/.+?(?:[.!?]+(?=\s|$)\s*|$)/g) || []) { const w = s.trim().split(' '); if (cur.length && cur.length + w.length > max) { out.push(cur); cur = []; } cur = cur.concat(w); while (cur.length > max * 2) { out.push(cur.slice(0, max)); cur = cur.slice(max); } }
   if (cur.length) out.push(cur); return out.map(w => ({ doc: doc.title, id: doc.id, text: w.join(' ') }));
 }
 // ponytail: vetor de grupos de 3 letras no lugar de um modelo de embeddings; tolera erro de digitação, não entende sinônimo

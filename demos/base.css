@@ -1,4 +1,5 @@
 /* placa da demonstração */
+.real{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:20px 40px;margin-bottom:clamp(44px,6vw,76px)}.real li{border-top:9px solid var(--ink);padding-top:24px;position:relative;font-weight:550;line-height:1.42}.real li:before{content:"";position:absolute;left:0;top:-18px;width:27px;height:27px;border-radius:50%;background:#fff;border:5px solid var(--ink)}
 #head{background:var(--ink);color:#fff;position:relative;padding-block:clamp(28px,4vw,56px) clamp(56px,6vw,84px)}
 #head h1{font-size:clamp(2.2rem,5.4vw,4.6rem);margin:16px 0 18px}#head p{max-width:62ch;font-size:1.12rem}#head .can{font-weight:700;margin-top:10px}#head .small{font-size:.95rem;color:#C9C9D1;margin-top:10px}
 .stripes{position:absolute;inset:auto 0 0}.stripes i{display:block;height:9px}

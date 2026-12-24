@@ -1,8 +1,8 @@
-import { $, t, L, el, num, options, mount, calm } from '../base.js';
+import { $, t, L, el, num, seg, options, mount, calm } from '../base.js';
 import * as R from './rules.js';
 import code from './code.js';
 
-const pct = v => num(v * 100) + '%', breathe = () => new Promise(r => setTimeout(r, 0)), rnd = Math.random, lower = s => s[0].toLowerCase() + s.slice(1);
+const pct = v => num(v * 100) + '%', breathe = () => new Promise(r => setTimeout(r, 0)), rnd = Math.random, lower = s => s[1] === ' ' ? s : s[0].toLowerCase() + s.slice(1);
 function tracer(cv) {
   const c = cv.getContext('2d'); let s, t0 = 0, raf;
   const paint = now => {
@@ -28,7 +28,22 @@ function quiz() {
 }
 $('#next').onclick = next;
 
-/* 2. treino */
+/* 2. portão */
+const LOT = 40; let which = 1, lot = [], chosen = 0; const pickedTrace = tracer($('#picked'));
+const mini = s => { const y = v => (36 - v * 24).toFixed(1); let d = ''; for (let i = 0; i < 400; i += 2) d += (i ? 'L' : 'M') + (i * .3).toFixed(1) + ' ' + y(s[i]); return `<svg viewBox="0 0 120 50" aria-hidden="true"><path d="${d}"/></svg>`; };
+function make() { lot = R.batch(which, LOT, $('#bad').value / 100); chosen = Math.max(0, lot.findIndex(x => !x.ok)); gateView(); pickedTrace(lot[chosen].s); }
+function gateView() {
+  $('#o-bad').textContent = $('#bad').value + '%'; seg('#which', R.RHYTHMS.map(r => L(r.short)), which, i => { which = i; make(); });
+  const out = lot.filter(x => !x.ok), slipped = lot.filter(x => x.slipped).length, wrong = lot.filter(x => x.ok === x.slipped).length, why = R.CRITERIA[which].map((c, i) => [L(c.name), out.filter(x => !x.checks[i].ok).length]).filter(x => x[1]);
+  $('#tally').textContent = t(`O gerador errou em ${slipped} de ${LOT}. O portão barrou ${out.length}`, `The generator slipped on ${slipped} of ${LOT}. The gate stopped ${out.length}`) + (why.length ? t(' por falta de: ', ' for failing: ') + why.map(([n, k]) => `${lower(n)} (${k})`).join(', ') : '') + '.' + (wrong ? t(` Em ${wrong}, ele e o gerador discordam.`, ` On ${wrong}, it disagrees with the generator.`) : '');
+  $('#batch').innerHTML = lot.map((x, i) => `<button type="button" data-i="${i}" class="${x.ok ? '' : 'no'}" aria-pressed="${i === chosen}" aria-label="${t('Exame', 'Exam')} ${i + 1}: ${x.ok ? t('aceito', 'accepted') : t('barrado', 'stopped')}">${mini(x.s)}</button>`).join('');
+  const x = lot[chosen]; $('#checks').replaceChildren(...x.checks.map(c => el('li', {}, el('span', { className: 'status' + (c.ok ? '' : ' no'), textContent: c.ok ? t('Cumpre', 'Met') : t('Falha', 'Failed') }), el('span', { textContent: L(c.name) }), el('em', { textContent: L(c.saw) }))));
+  $('#ruling').textContent = x.ok ? t('Aceito: pode entrar no treino.', 'Accepted: it may enter the training set.') : t('Barrado: não entra no treino.', 'Stopped: it stays out of the training set.');
+}
+$('#batch').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; chosen = +b.dataset.i; gateView(); pickedTrace(lot[chosen].s); $(`#batch [data-i="${chosen}"]`).focus({ preventScroll: true }); };
+$('#make').onclick = make; $('#bad').oninput = () => { $('#o-bad').textContent = $('#bad').value + '%'; }; $('#bad').onchange = make;
+
+/* 3. treino */
 const PASSES = 40; let losses = [], result = null, busy = false, fresh = null; const freshTrace = tracer($('#fresh'));
 function curve() {
   const top = Math.max(...losses, .5), x = i => 44 + i / (PASSES - 1) * 426, y = v => 168 - v / top * 150;
@@ -37,7 +52,7 @@ function curve() {
 function training() {
   $('#o-noise').textContent = $('#noise').value + '%'; $('#step').textContent = busy ? t(`Volta ${losses.length} de ${PASSES}`, `Pass ${losses.length} of ${PASSES}`) : result ? t('Pronto. Mude o ruído e treine de novo.', 'Done. Change the noise and train again.') : t('Ainda não treinado.', 'Not trained yet.'); curve(); $('#after').hidden = !trained;
   $('#acc').textContent = result ? pct(R.accuracy(result.m)) : '–'; $('#acc-say').textContent = result ? t(`de acerto em exames novos, com ruído de ${result.noise}%. Cada linha é o ritmo verdadeiro, e cada coluna, o palpite.`, `right on new exams, with ${result.noise}% noise. Each row is the true rhythm, and each column is the guess.`) : t('O acerto aparece aqui depois do treino.', 'The score shows up here after training.');
-  $('#matrix').replaceChildren(...(result ? [el('tr', {}, el('th'), ...R.RHYTHMS.map(r => el('th', { scope: 'col', textContent: L(r.short) }))), ...result.m.map((row, i) => el('tr', {}, el('th', { scope: 'row', textContent: L(R.RHYTHMS[i].short) }), ...row.map((n, j) => { const td = el('td', { textContent: n }), v = n / 50; td.style.cssText = `background:color-mix(in srgb,${i === j ? '#008A45' : '#B00020'} ${n ? 15 + v * 85 : 0}%,#F1F1F4);color:${v > .45 ? '#fff' : '#111'}`; return td; })))] : []));
+  $('#matrix').replaceChildren(...(result ? [el('tr', {}, el('th'), ...R.RHYTHMS.map(r => el('th', { scope: 'col', textContent: L(r.short) }))), ...result.m.map((row, i) => el('tr', {}, el('th', { scope: 'row', textContent: L(R.RHYTHMS[i].short) }), ...row.map((n, j) => { const td = el('td', { textContent: n }), v = n / 50; td.style.cssText = `background:color-mix(in srgb,${i === j ? '#007F3F' : '#B00020'} ${n ? 15 + v * 85 : 0}%,#F1F1F4);color:${v > .45 ? '#fff' : '#111'}`; return td; })))] : []));
   if (!fresh || !trained) return; const p = R.predict(trained.W, trained.f(R.measure(fresh.s))), b = R.best(p);
   $('#guess').replaceChildren(...p.map((v, i) => { const li = el('li', {}, el('span', { textContent: L(R.RHYTHMS[i].short) }), el('i'), el('b', { textContent: pct(v) })); li.children[1].style.setProperty('--v', v); return li; }));
   $('#guess-say').textContent = b === fresh.kind ? t(`Acertou: é ${lower(L(R.RHYTHMS[b].name))}.`, `Right: it is ${lower(L(R.RHYTHMS[b].name))}.`) : t(`Errou: era ${lower(L(R.RHYTHMS[fresh.kind].name))}.`, `Wrong: it was ${lower(L(R.RHYTHMS[fresh.kind].name))}.`);
@@ -51,7 +66,7 @@ $('#train').onclick = async () => {
 };
 $('#noise').oninput = () => { $('#o-noise').textContent = $('#noise').value + '%'; }; $('#again').onclick = newFresh;
 
-/* 3. experimento */
+/* 4. experimento */
 const ROUNDS = 20; let rounds = [], running = false, setup = null;
 const mean = k => rounds.reduce((a, r) => a + r[k].rare, 0) / rounds.length;
 function experiment() {
@@ -72,4 +87,4 @@ $('#exp').onsubmit = async e => {
   running = false; b.disabled = false; experiment();
 };
 
-mount('ecg', code, () => { if (kind < 0) next(); quiz(); training(); experiment(); });
+mount('ecg', code, () => { if (kind < 0) next(); if (lot.length) gateView(); else make(); quiz(); training(); experiment(); });

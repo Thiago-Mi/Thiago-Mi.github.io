@@ -3,25 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Interactive map of the skills, projects and experience of Thiago Miranda Aboboreira, with working demos of the systems.">
-<meta property="og:title" content="Thiago Miranda Aboboreira: full stack, data and AI">
+<meta name="description" content="Thiago Miranda Aboboreira, data scientist and AI-in-health researcher: an interactive map of skills, projects and experience, with working demos.">
+<meta property="og:title" content="Thiago Miranda Aboboreira: data, AI and full stack">
 <meta property="og:description" content="Each line is an area I work in. Where they meet, there is a system I built.">
 <meta property="og:image" content="https://thiago-mi.github.io/og.png">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<title data-pt="Thiago Miranda Aboboreira: full stack, dados e IA">Thiago Miranda Aboboreira: full stack, data and AI</title>
+<title data-pt="Thiago Miranda Aboboreira: dados, IA e full stack">Thiago Miranda Aboboreira: data, AI and full stack</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M0 5h16M0 11h16' stroke='%230057D9' stroke-width='3'/><path d='M0 11h16' stroke='%23E4002B' stroke-width='3'/><rect x='5' y='2' width='6' height='12' rx='3' fill='%23fff' stroke='%23111' stroke-width='2'/></svg>">
 <link rel="preload" href="fonts/mona.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#skills" data-pt="Pular o mapa">Skip the map</a>
+<a class="skip" href="#work" data-pt="Pular o mapa">Skip the map</a>
 <header id="bar">
   <nav aria-label="Sections" data-pt-label="Seções">
     <a href="#top" data-pt="Mapa">Map</a>
-    <a href="#skills" data-pt="Competências">Strengths</a>
     <a href="#work" data-pt="Experiência">Experience</a>
-    <a href="#try" data-pt="Testar">Try it</a>
+    <a href="#research" data-pt="Pesquisa">Research</a>
+    <a href="#skills" data-pt="Habilidades">Skills</a>
+    <a href="#try" data-pt="Projetos">Projects</a>
     <a href="#contact" data-pt="Contato">Contact</a>
   </nav>
   <div class="tools"><button id="sound" type="button" aria-pressed="false"></button><button id="lang" type="button"></button></div>
@@ -31,42 +32,59 @@
 <section id="top">
   <div id="intro">
     <h1>Thiago Miranda Aboboreira</h1>
-    <p data-pt="Desenvolvedor full stack, de dados e IA. Cada linha do mapa é uma área em que trabalho. Onde elas se cruzam, há um sistema que construí.">Full stack, data and AI developer. Each line on the map is an area I work in. Where they meet, there is a system I built.</p>
+    <p data-pt="Cientista de dados no IMAP e pesquisador de IA em saúde. Também construo o sistema em volta do dado, do banco à tela. Cada linha do mapa é uma área em que trabalho. Onde elas se cruzam, há um projeto.">Data scientist at IMAP and AI-in-health researcher. I also build the system around the data, from database to screen. Each line on the map is an area I work in. Where they meet, there is a project.</p>
     <div id="roles" role="group" aria-label="Which role are you hiring for?" data-pt-label="Para qual vaga você está olhando?"><span data-pt="Está contratando para">Hiring for</span></div>
   </div>
   <div id="board" aria-live="polite"><button id="close" type="button" aria-label="Clear selection" data-pt-label="Limpar seleção"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><div id="info"></div></div>
   <div id="map"><div id="legend" role="group" aria-label="Lines" data-pt-label="Linhas"></div><svg id="net" role="group" aria-label="Map of skills and projects" data-pt-label="Mapa de habilidades e projetos"></svg></div>
 </section>
 
+<section id="work">
+  <h2 data-pt="Experiência">Experience</h2>
+  <ol id="jobs"></ol>
+</section>
+
+<section id="research">
+  <h2 data-pt="Pesquisa: ensinar a máquina a ler o coração">Research: teaching machines to read the heart</h2>
+  <div class="two">
+    <div>
+      <p class="lead" data-pt="Doença rara tem poucos exames para treinar, e é nela que a rede neural mais erra. Exames sintéticos podem completar a base, desde que sejam corretos do ponto de vista médico. É isso que meu projeto final confere.">Rare conditions have few exams to train on, and that is where neural networks fail the most. Synthetic exams can fill the gap, as long as they are medically correct. That is what my final project checks.</p>
+      <dl id="results"></dl>
+    </div>
+    <div id="reader"><div id="rhythm" class="chips" role="group" aria-label="Rhythm" data-pt-label="Ritmo"></div><svg id="ecg" viewBox="0 0 600 230" role="img"></svg><p id="why" aria-live="polite"></p><p class="fine" data-pt="Traçado criado por fórmula, só para ilustrar. A faixa marca o que os critérios olham.">Trace drawn by a formula, for illustration only. The band marks what the criteria look at.</p></div>
+  </div>
+  <ol id="pipeline"></ol>
+  <div class="row"><a class="main" id="ecg-demo"></a><a id="paper" data-pt="Ler o artigo publicado">Read the published paper</a></div>
+  <p class="fine" data-pt="Primeiro autor de “Modelos de Inteligência Artificial para Análise Automatizada de Imagens de Eletrocardiogramas”, nos anais do 10º Congresso Interligas (UFSJ), fevereiro de 2026.">First author of a review of AI models that read electrocardiogram images, in the proceedings of the 10th Interligas Congress (UFSJ), February 2026. In Portuguese.</p>
+</section>
+
 <section id="skills">
+  <h2 data-pt="Habilidades, linha por linha">Skills, line by line</h2>
+  <p class="lead" data-pt="Clique em uma tecnologia para ver no mapa em que projeto ela foi usada.">Click a technology to see on the map which projects used it.</p>
+  <ol id="strips"></ol>
+</section>
+
+<section id="strengths">
   <h2 data-pt="O que levo para a equipe">What I bring to a team</h2>
   <ul id="skill-list"></ul>
 </section>
 
-<section id="work">
-  <h2 data-pt="Experiência">Experience</h2>
-  <p class="lead" data-pt="Os cinco sistemas foram feitos sob contrato, com código privado. Isto é o que mudou para quem usa cada um.">All five systems were built under contract, and their code is private. This is what changed for the people who use each one.</p>
-  <ol id="changes"></ol>
-  <ol id="jobs"></ol>
-</section>
-
 <section id="try">
-  <h2 data-pt="Teste cada um">Try each one</h2>
-  <p class="lead" data-pt="Seis páginas que funcionam aqui no navegador, com dados inventados. Cada uma mostra também o papel de cada tecnologia, com código.">Six pages that run right here in your browser, with invented data. Each one also shows the part every technology plays, with code.</p>
-  <ul id="demos"></ul>
+  <h2 data-pt="Sete projetos para testar">Seven projects to try</h2>
+  <p class="lead" data-pt="O código dos sistemas é privado. Por isso cada projeto tem uma página que funciona aqui no navegador, com dados inventados, e mostra o papel de cada tecnologia.">The code of these systems is private. So each project has a page that runs right here in your browser, with invented data, and shows the part each technology plays.</p>
+  <ol id="demos"></ol>
 </section>
 
 <section id="more">
-  <div class="two">
-    <div><h3 data-pt="Formação">Education</h3>
-      <p id="edu"><b data-pt="Engenharia de Computação">Computer Engineering</b><br><span data-pt="CEFET-MG, campus Divinópolis. Em conclusão, com pesquisa em exames de ECG.">CEFET-MG, Divinópolis, Brazil. Finishing now, with research on ECG exams.</span></p></div>
-    <div><h3 data-pt="Projetos abertos">Public projects</h3><ul id="public"></ul></div>
-  </div>
+  <h2 data-pt="Formação">Education</h2>
+  <ul id="edu"></ul>
+  <h2 data-pt="Projetos com código aberto">Projects with open code</h2>
+  <ul id="public"></ul>
 </section>
 
 <section id="contact">
   <h2 data-pt="Próxima estação: a sua equipe">Next stop: your team</h2>
-  <p id="open-to" data-pt="Aberto a vagas de full stack, dados e IA, e a projetos sob demanda.">Open to full stack, data and AI roles, and to freelance projects.</p>
+  <p id="open-to" data-pt="Aberto a vagas de dados, IA e full stack, e a projetos sob demanda. Moro em Divinópolis, Minas Gerais, e trabalho à distância.">Open to data, AI and full stack roles, and to freelance projects. Based in Divinópolis, Brazil, working remotely.</p>
   <div class="row"><a class="main" href="mailto:engcmpthiagom@gmail.com">engcmpthiagom@gmail.com</a><a href="https://www.linkedin.com/in/thiago-ma/">LinkedIn</a><a href="https://github.com/Thiago-Mi">GitHub</a></div>
 </section>
 </main>

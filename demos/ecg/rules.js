@@ -1,4 +1,4 @@
-// Exames sintéticos, medidas do traçado, um classificador treinado do zero e o teste A/B do trabalho.
+// Exames sintéticos, medidas do traçado, o portão de critérios, um classificador treinado do zero e o teste A/B.
 export function random(seed) { let s = seed % 2147483646 + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; }
 const bell = rnd => Math.sqrt(-2 * Math.log(rnd() || 1e-9)) * Math.cos(6.283185 * rnd());
 export const RHYTHMS = [
@@ -9,13 +9,14 @@ export const RHYTHMS = [
 ];
 export const HZ = 100, SECONDS = 6;
 // o traçado é uma soma de curvas em forma de sino (ondas P, Q, R, S e T), com ritmo por classe
-export function signal(kind, rnd = Math.random, noise = 0) {
-  const g = (d, a, w) => a * Math.exp(-d * d / (2 * w * w)), beats = [], rr = .7 + rnd() * .22, odd = 2 + Math.floor(rnd() * 3), p = .08 + rnd() * .07, saw = .1 + rnd() * .12, ph = rnd() * 6;
-  for (let t = .35, i = 0; t < SECONDS + .6; i++) { if (kind === 3 && i === odd) { beats.push([t - rr * (.28 + rnd() * .12), true]); t += rr; continue; } beats.push([t, false]); t += kind === 1 ? rr * (.7 + rnd() * .7) : rr * (.97 + rnd() * .06); }
+// `slip` força um erro de gerador: tirar a onda P, igualar os intervalos, acelerar...
+export function signal(kind, rnd = Math.random, noise = 0, slip = {}) {
+  const g = (d, a, w) => a * Math.exp(-d * d / (2 * w * w)), beats = [], rr = slip.rr ?? .7 + rnd() * .22, odd = 2 + Math.floor(rnd() * 3), p = slip.p ?? .08 + rnd() * .07, saw = slip.saw ?? .1 + rnd() * .12, ph = rnd() * 6;
+  for (let t = .35, i = 0; t < SECONDS + .6; i++) { if (kind === 3 && i === odd) { beats.push([t - rr * (.28 + rnd() * .12), !slip.narrow]); t += rr; continue; } beats.push([t, false]); t += (kind === 1 && !slip.even) || slip.uneven ? rr * (.7 + rnd() * .7) : rr * (.97 + rnd() * .06); }
   return Float64Array.from({ length: SECONDS * HZ }, (_, n) => {
     const x = n / HZ; let v = noise * bell(rnd);
     if (kind === 1) v += .045 * Math.sin(x * 41 + ph) + .035 * Math.sin(x * 57 + 2 * ph); if (kind === 2) v += saw * (.5 - (x * 4.8 + ph) % 1);
-    for (const [t, wide] of beats) { const d = x - t; if (d < -.4 || d > .6) continue; v += wide ? g(d, 1.3, .055) + g(d - .2, -.5, .07) : (kind === 0 || kind === 3 ? g(d + .17, p, .024) : 0) + g(d + .028, -.12, .009) + g(d, 1, .012) + g(d - .03, -.24, .011) + (kind === 2 ? 0 : g(d - .25, .24, .045)); }
+    for (const [t, wide] of beats) { const d = x - t; if (d < -.4 || d > .6) continue; v += wide ? g(d, 1.3, .055) + g(d - .2, -.5, .07) : (kind === 0 || kind === 3 || slip.p ? g(d + .17, p, .024) : 0) + g(d + .028, -.12, .009) + g(d, 1, .012) + g(d - .03, -.24, .011) + (kind === 2 ? 0 : g(d - .25, .24, .045)); }
     return v;
   });
 }
@@ -33,6 +34,23 @@ export function measure(s) {
   const shake = avg(calm.slice(1).map(([i, v], k) => i - calm[k][0] === 1 ? Math.abs(v - calm[k][1]) : 0));
   return [Math.sqrt(avg(rr.map(x => (x - m) ** 2))) / m, Math.min(...rr, med) / med, Math.max(...rr, med) / med, wave, width / HZ, 2 * Math.hypot(re, im) / (calm.length || 1), shake];
 }
+/* portão de critérios: regras fixas, sem aprendizado. Cada ritmo tem os seus, e basta um não cumprido para barrar */
+const hz = (v, d = 0) => v.toFixed(d), C = (name, test, show) => ({ name, test, show });
+export const CRITERIA = [
+  [C(['Frequência entre 50 e 100 por minuto', 'Rate between 50 and 100 per minute'], m => m.rate >= 50 && m.rate <= 100, m => [hz(m.rate), hz(m.rate)]), C(['Intervalos regulares', 'Regular intervals'], m => m.irregular < .045, m => [`varia ${hz(m.irregular * 100)}%`, `varies ${hz(m.irregular * 100)}%`]), C(['Onda P antes do pico', 'P wave before the peak'], m => m.wave > .04, m => m.wave > .04 ? ['presente', 'present'] : ['ausente', 'absent'])],
+  [C(['Intervalos irregulares', 'Irregular intervals'], m => m.irregular >= .045, m => [`varia ${hz(m.irregular * 100)}%`, `varies ${hz(m.irregular * 100)}%`]), C(['Sem onda P', 'No P wave'], m => m.wave <= .04, m => m.wave > .04 ? ['presente', 'present'] : ['ausente', 'absent'])],
+  [C(['Serrote entre os picos', 'Sawtooth between the peaks'], m => m.saw > .022, m => m.saw > .022 ? ['presente', 'present'] : ['ausente', 'absent']), C(['Batimento estreito', 'Narrow beat'], m => m.width < .08, m => m.width < .08 ? ['estreito', 'narrow'] : ['largo', 'wide'])],
+  [C(['Um batimento adiantado', 'One early beat'], m => m.short < .85, m => [`${hz(m.short * 100)}% do intervalo comum`, `${hz(m.short * 100)}% of the usual interval`]), C(['Esse batimento é largo', 'That beat is wide'], m => m.width >= .08, m => m.width < .08 ? ['estreito', 'narrow'] : ['largo', 'wide']), C(['Pausa depois dele', 'A pause after it'], m => m.long > 1.15, m => [`${hz(m.long * 100)}% do intervalo comum`, `${hz(m.long * 100)}% of the usual interval`])]
+];
+// os erros que o gerador comete em cada ritmo
+export const SLIPS = [[{ p: 0 }, { rr: .42 }, { uneven: true }], [{ even: true }, { p: .14 }], [{ saw: 0 }], [{ narrow: true }]];
+export function gate(kind, s) {
+  const [irregular, short, long, wave, width, saw] = measure(s), p = peaks(s), m = { irregular, short, long, wave, width, saw, rate: p.length > 1 ? 60 * HZ * (p.length - 1) / (p.at(-1) - p[0]) : 0 };
+  const checks = CRITERIA[kind].map(c => ({ name: c.name, ok: c.test(m), saw: c.show(m) })); return { ok: checks.every(c => c.ok), checks };
+}
+// um lote do gerador: `bad` é a chance de cada exame sair com defeito
+export const batch = (kind, n, bad, rnd = Math.random) => Array.from({ length: n }, () => { const list = SLIPS[kind], slip = rnd() < bad ? list[Math.floor(rnd() * list.length)] : null, s = signal(kind, rnd, .015, slip || {}); return { s, slipped: !!slip, ...gate(kind, s) }; });
+
 /* classificador: uma camada com saída softmax, treinada por descida de gradiente */
 export function scaler(X) { const n = X[0].length, mu = Array.from({ length: n }, (_, j) => X.reduce((a, x) => a + x[j], 0) / X.length), sd = mu.map((m, j) => Math.sqrt(X.reduce((a, x) => a + (x[j] - m) ** 2, 0) / X.length) || 1); return x => x.map((v, j) => (v - mu[j]) / sd[j]); }
 export const newModel = () => RHYTHMS.map(() => new Float64Array(FEATURES.length + 1));

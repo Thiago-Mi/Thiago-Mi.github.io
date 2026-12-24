@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data analysis for public management</title>
+<meta name="description" content="Working demo: clean a messy ombudsman file, map late answers by district and see what a sample hides.">
+<link rel="stylesheet" href="../../style.css"><link rel="stylesheet" href="../base.css">
+<style>
+#raw{overflow-x:auto}#raw td{font:500 13.5px/1.4 ui-monospace,Consolas,monospace;white-space:pre;padding:7px 14px 7px 0}#raw tr.bad td{background:#FFF3C4}
+#steps label{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid #D9D9DE;cursor:pointer}#steps b{display:block}#steps span{color:var(--soft);line-height:1.35}#steps output{font-weight:850;font-size:1.3rem}
+#sum{font-size:1.2rem;font-weight:700;line-height:1.38}
+#city{display:block;width:100%;height:auto}#city path{stroke:#fff;stroke-width:4;stroke-linejoin:round;cursor:pointer;transition:fill .3s}#city path:hover{stroke:var(--ink)}#city path[aria-pressed=true]{stroke:var(--ink);stroke-width:5}#city path:focus-visible{outline:none;stroke:var(--l0);stroke-width:6}#city text{font:700 15px Mona,sans-serif;text-anchor:middle;pointer-events:none}#city .v{font-weight:850;font-size:19px}
+.scale{display:flex;align-items:center;gap:10px;font-size:.94rem;font-weight:600}.scale i{flex:0 1 180px;height:12px;background:linear-gradient(90deg,#DCEFE4,#7FBF9C,#00552A)}
+#days,#dots{display:block;width:100%;height:auto;overflow:visible}#days text,#dots text{font:600 14px Mona,sans-serif;fill:var(--soft)}#days .n,#dots .n{fill:var(--ink)}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;font-weight:600;font-size:.95rem}.key span{display:flex;gap:8px;align-items:center}.key i{width:14px;height:14px;border-radius:3px;background:var(--c)}.key i.o{border-radius:50%;background:#fff;border:3px solid var(--c)}.key i.r{border-radius:50%}
+#who h3{font-size:1.5rem}#who dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}#who dt{color:var(--soft);font-size:.94rem;line-height:1.25}#who dd{margin:0;font-weight:850;font-size:1.6rem}#who div div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+#charter th{font-size:.92rem;line-height:1.2;vertical-align:bottom}#charter td{padding:6px 8px 6px 0;vertical-align:middle}#charter button{width:100%;min-width:52px;min-height:44px;display:grid;place-items:center;border:2px solid var(--ink);font-weight:800}#charter button[aria-pressed=true]{background:var(--l2);border-color:var(--l2);color:#fff}#charter button:hover{outline:3px solid var(--l0);outline-offset:1px}#charter td.n{font-weight:850;font-size:1.15rem;padding-right:0}
+.said{font-size:1.2rem;font-weight:750;line-height:1.36;min-height:2.8em}
+#charter tbody th{vertical-align:middle;border-bottom:1px solid #D9D9DE}details.panel summary b{text-decoration:underline;text-underline-offset:.3em}
+@media(max-width:699px){#who dl{grid-template-columns:1fr 1fr}#charter thead th{writing-mode:vertical-rl;transform:rotate(180deg);padding:0 0 6px;white-space:nowrap;border:0;width:16%}#charter button{min-width:0}#charter td{padding:3px 0 3px 4px}#charter td.n{font-size:1rem;text-align:center}#city text{font-size:23px}#city .v{font-size:28px}#days text,#dots text{font-size:24px}}
+</style>
+</head>
+<body>
+<header id="bar"></header>
+<main>
+<section id="head"></section>
+<section class="part">
+  <h2 data-pt="1. Limpe o arquivo">1. Clean the file</h2>
+  <p class="lead" data-pt="É assim que o dado chega: o mesmo bairro escrito de quatro jeitos, datas em três formatos, registros repetidos. Desligue uma regra e veja o que ela segura.">This is how data arrives: the same district written four ways, dates in three formats, repeated records. Turn a rule off and see what it was holding back.</p>
+  <div class="split"><div class="panel"><h3 data-pt="Um trecho do arquivo bruto">A piece of the raw file</h3><div id="raw" tabindex="0"><table></table></div><p class="note" data-pt="Em amarelo, as linhas que alguma regra corrige ou separa.">In yellow, the rows that some rule fixes or sets aside.</p></div>
+    <div class="panel"><div id="steps"></div><p id="sum" aria-live="polite"></p></div></div>
+</section>
+<section class="part">
+  <h2 data-pt="2. Ache onde o prazo estoura">2. Find where deadlines slip</h2>
+  <p class="lead" data-pt="A lei dá 30 dias para responder ao cidadão. Quanto mais escuro o bairro, maior a parte respondida fora do prazo ou esquecida. Escolha um tema e clique em um bairro.">The law gives 30 days to answer a citizen. The darker the district, the larger the share answered late or forgotten. Pick a topic and click a district.</p>
+  <div id="topic" class="seg" style="margin-bottom:18px"></div>
+  <div class="split"><div class="panel"><svg id="city" viewBox="0 0 600 430" role="group" aria-label="Map of the city by district" data-pt-label="Mapa da cidade por bairro"></svg><div class="scale"><span>0%</span><i></i><span data-pt="60% ou mais fora do prazo">60% or more past the deadline</span></div></div>
+    <div class="panel"><div id="who" aria-live="polite"></div><h3 data-pt="Em quantos dias a resposta saiu">How many days an answer took</h3><svg id="days" viewBox="0 0 560 250" role="img"></svg><div class="key"><span><i style="--c:var(--l2)"></i><b data-pt="No prazo">On time</b></span><span><i style="--c:#B00020"></i><b data-pt="Fora do prazo">Late</b></span></div></div></div>
+  <details class="panel" style="margin-top:20px;display:block"><summary style="display:block;min-height:0"><b data-pt="Ver os números em tabela">See the numbers in a table</b></summary><div class="scroll"><table id="table"></table></div></details>
+</section>
+<section class="part">
+  <h2 data-pt="3. Por que ler tudo, e não uma amostra">3. Why read everything, not a sample</h2>
+  <p class="lead" data-pt="Amostra serve para a média da cidade. Para saber onde agir, ela pode falhar: o bairro pequeno quase não aparece no sorteio, e é ali que está o pior atraso.">A sample works for the city average. For knowing where to act, it can fail: the small district barely shows up in the draw, and that is where the worst delay is.</p>
+  <div class="split"><div class="panel"><label class="range"><span data-pt="Registros sorteados">Records drawn</span><output id="o-size"></output><input id="size" type="range" min="50" max="1500" step="50" value="150"></label><button id="draw" class="main" type="button" data-pt="Sortear uma amostra">Draw a sample</button><p id="said" class="said" aria-live="polite"></p><p id="odds" class="note"></p></div>
+    <div class="panel"><h3 data-pt="Fora do prazo, por bairro">Past the deadline, by district</h3><svg id="dots" viewBox="0 0 560 390" role="img"></svg><div class="key"><span><i class="r" style="--c:var(--l2)"></i><b data-pt="Todos os registros">All records</b></span><span><i class="o" style="--c:var(--ink)"></i><b data-pt="A amostra">The sample</b></span></div></div></div>
+</section>
+<section class="part">
+  <h2 data-pt="4. Meça a carta de serviços">4. Measure the service charter</h2>
+  <p class="lead" data-pt="A Lei 13.460/2017 diz o que cada secretaria precisa publicar. Marque o que já existe: o índice muda na hora, e a página diz o que rende mais fazer agora.">Law 13.460/2017 says what each department must publish. Mark what already exists: the index changes right away, and the page says what is worth doing first.</p>
+  <div class="panel"><div class="scroll"><table id="charter"></table></div><p id="advice" class="said" style="min-height:0" aria-live="polite"></p><p class="note" data-pt="Oito dos itens do artigo 7º, para caber na página.">Eight of the items in article 7, to fit on the page.</p></div>
+</section>
+<section id="stops"></section><section id="others"></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

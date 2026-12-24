@@ -5,12 +5,24 @@ readonly panel = resource({
   request: () => this.filters(),
   loader: ({ request }) => firstValueFrom(this.api.panel(request)),
 });`],
-['ng-zorro', ['Tabela, filtros e avisos prontos, com ordenação e estado vazio.', 'Ready-made table, filters and notices, with sorting and an empty state.'], `<nz-table [nzData]="rows()" [nzNoResult]="noAccess" nzSize="small">
-  <thead><tr>
-    <th [nzSortFn]="byEntity">Entity</th>
-    <th [nzSortFn]="byOnTime" nzAlign="right">On time</th>
-  </tr></thead>
-</nz-table>`],
+['Streamlit', ['Onde a ideia nasce: um protótipo em Python que o gestor testa antes de virar sistema.', 'Where the idea starts: a Python prototype that managers try before it becomes a system.'], `entity = st.selectbox("Entity", allowed_entities(user))
+goal = st.slider("On-time target", 50, 100, 90)
+
+now = on_time_rate(data, entity)
+st.metric("On time", f"{now:.0%}", f"{now - goal / 100:+.0%} from the target")
+st.dataframe(needed_per_month(data, entity, goal))   # the simulator`],
+['DRF', ['Entrega os números em um contrato fixo, com permissão conferida em cada pedido.', 'Delivers the numbers in a fixed contract, with permission checked on every request.'], `class PanelView(APIView):
+    permission_classes = [IsAuthenticated, CanSeeEntity]
+
+    def get(self, request):
+        filters = PanelFilters(data=request.query_params)
+        filters.is_valid(raise_exception=True)
+        return Response(PanelSerializer(panel(request.user, filters)).data)`],
+['SQLAlchemy', ['Leva o dado do SQL Server corporativo até a aplicação, em partes.', 'Takes data from the corporate SQL Server to the application, in chunks.'], `with source.connect() as src, target.begin() as dst:
+    rows = src.execution_options(yield_per=5_000).execute(
+        select(Request).where(Request.changed_at > last_run))
+    for chunk in rows.mappings().partitions():
+        dst.execute(upsert(RequestFact), [to_fact(r) for r in chunk])`],
 ['Django', ['Decide o recorte pelo usuário da sessão, nunca pelo que a tela mandou.', 'Sets the scope from the session user, never from what the screen sent.'], `def panel(request):
     allowed = set(request.user.entities.values_list("id", flat=True))
     asked = request.GET.get("entity")

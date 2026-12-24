@@ -979,8 +979,8 @@ function refit(){
 
 /* ───────── game ───────── */
 const stage=$('#stage'),hudEl=$('#hud'),gFx=$('#gFx');
-const W=960,H=540,CD=4.2,COMBO_T=3.4;
-const TYPES={chaser:{r:14,hp:1,sp:92,pts:100},dasher:{r:11,hp:1,sp:118,pts:150},tank:{r:22,hp:4,sp:52,pts:400}};
+const W=960,H=540,CD=4.2,COMBO_T=3.4,RANGE=330;
+const TYPES={chaser:{r:14,hp:1,sp:118,pts:100,kb:95},dasher:{r:11,hp:2,sp:134,pts:200,kb:70},tank:{r:22,hp:8,sp:60,pts:500,kb:26}};
 const HW=Object.fromEntries($$('#hud .hud-w').map(e=>[e.dataset.w,e]));
 const PRE={
   corners:{health:[2.5,4.5,0,0,1],score:[97.5,4.5,1,0,1],combo:[97.5,20,1,0,1],wave:[50,4.5,.5,0,1],pulse:[50,95.5,.5,1,1]},
@@ -1027,9 +1027,9 @@ const G={
   resume(){if(this.state==='pause')this.setState('play')},
   next(){
     const n=++this.wave,q=[];
-    for(let i=0;i<4+n*2;i++)q.push('chaser');
-    if(n>=2)for(let i=0;i<Math.min(6,n>>1);i++)q.push('dasher');
-    if(n>=3)for(let i=0;i<Math.min(5,(n-1)>>1);i++)q.push('tank');
+    for(let i=0;i<4+n*3;i++)q.push('chaser');
+    if(n>=2)for(let i=0;i<Math.min(9,n);i++)q.push('dasher');
+    if(n>=3)for(let i=0;i<Math.min(6,n>>1);i++)q.push('tank');
     for(let i=q.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[q[i],q[j]]=[q[j],q[i]]}
     this.q=q;this.total=q.length;this.phase='spawn';this.spawnT=.9;
     banner('Wave '+n,n===1?'Shards build your combo':q.length+' incoming');sfx('wave');
@@ -1041,11 +1041,11 @@ const G={
   },
   spawn(m){
     const T=TYPES[m.type];
-    this.en.push({type:m.type,x:m.x,y:m.y,vx:0,vy:0,kx:0,ky:0,r:T.r,hp:T.hp,sp:T.sp+this.wave*3.5,ang:rnd(0,TAU),look:0,flash:0,pop:0,tele:0,mode:0,mt:0,da:0,seed:rnd(0,9)});
+    this.en.push({type:m.type,x:m.x,y:m.y,vx:0,vy:0,kx:0,ky:0,r:T.r,hp:T.hp,sp:T.sp+this.wave*4,ang:rnd(0,TAU),look:0,flash:0,pop:0,tele:0,mode:0,mt:0,da:0,seed:rnd(0,9)});
     burst(this.pa,m.x,m.y,0,6,200,Math.PI,[0],.3,1.6,F.parts);
   },
   hit(e,dmg,dir){
-    e.hp-=dmg;e.flash=1;e.kx+=Math.cos(dir)*130;e.ky+=Math.sin(dir)*130;
+    e.hp-=dmg;e.flash=1;const kb=TYPES[e.type].kb;e.kx+=Math.cos(dir)*kb;e.ky+=Math.sin(dir)*kb;
     if(e.hp<=0)return this.kill(e,dir);
     burst(this.pa,e.x,e.y,dir+Math.PI,4,260,.9,[0,3],.3,1.8,F.parts);this.trauma=Math.min(1,this.trauma+.05);sfx('hit');
   },
@@ -1099,14 +1099,14 @@ const G={
     const dx=this.ptr.x-p.x,dy=this.ptr.y-p.y,d=Math.hypot(dx,dy)||1,sp=Math.min(540,d*9),k=1-Math.exp(-dt*12);
     p.vx+=(dx/d*sp-p.vx)*k;p.vy+=(dy/d*sp-p.vy)*k;p.x=clamp(p.x+p.vx*dt,14,W-14);p.y=clamp(p.y+p.vy*dt,14,H-14);
     p.inv=Math.max(0,p.inv-dt);p.kick=Math.max(0,p.kick-dt*9);this.cd=Math.max(0,this.cd-dt);p.cd=1-this.cd/CD;
-    let near=null,nd=520*520;
+    let near=null,nd=RANGE*RANGE;
     for(const e of this.en){if(e.pop<1)continue;const q=(e.x-p.x)**2+(e.y-p.y)**2;if(q<nd){nd=q;near=e}}
     if(near)p.ang=lerpAng(p.ang,Math.atan2(near.y-p.y,near.x-p.x),1-Math.exp(-dt*20));
     else if(Math.hypot(p.vx,p.vy)>50)p.ang=lerpAng(p.ang,Math.atan2(p.vy,p.vx),1-Math.exp(-dt*8));
     this.fireT-=dt;
     if(near&&this.fireT<=0){
-      this.fireT=.19;const a=Math.atan2(near.y-p.y,near.x-p.x);
-      this.bu.push({x:p.x+Math.cos(a)*16,y:p.y+Math.sin(a)*16,vx:Math.cos(a)*980,vy:Math.sin(a)*980,life:.7});p.kick=1;sfx('shoot');
+      this.fireT=.27;const a=Math.atan2(near.y-p.y,near.x-p.x);
+      this.bu.push({x:p.x+Math.cos(a)*16,y:p.y+Math.sin(a)*16,vx:Math.cos(a)*980,vy:Math.sin(a)*980,life:.42});p.kick=1;sfx('shoot');
     }
     for(let i=this.bu.length-1;i>=0;i--){
       const b=this.bu[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
@@ -1120,9 +1120,9 @@ const G={
       const ex=p.x-e.x,ey=p.y-e.y,ed=Math.hypot(ex,ey)||1,ux=ex/ed,uy=ey/ed;let sx=0,sy=0;e.look=Math.atan2(ey,ex);
       if(e.type==='dasher'){
         e.mt-=dt;
-        if(e.mode===0){sx=ux*e.sp;sy=uy*e.sp;e.ang=e.look;if(ed<250){e.mode=1;e.mt=.55;e.da=e.look}}
-        else if(e.mode===1){e.tele=1-e.mt/.55;e.da=lerpAng(e.da,e.look,dt*4);e.ang=e.da;if(e.mt<=0){e.mode=2;e.mt=.42;e.tele=0;sfx('dash')}}
-        else if(e.mode===2){sx=Math.cos(e.da)*600;sy=Math.sin(e.da)*600;if(e.mt<=0){e.mode=3;e.mt=.6}}
+        if(e.mode===0){sx=ux*e.sp;sy=uy*e.sp;e.ang=e.look;if(ed<290){e.mode=1;e.mt=.5;e.da=e.look}}
+        else if(e.mode===1){e.tele=1-e.mt/.5;e.da=lerpAng(e.da,e.look,dt*5);e.ang=e.da;if(e.mt<=0){e.mode=2;e.mt=.5;e.tele=0;sfx('dash')}}
+        else if(e.mode===2){sx=Math.cos(e.da)*660;sy=Math.sin(e.da)*660;if(e.mt<=0){e.mode=3;e.mt=.6}}
         else if(e.mt<=0)e.mode=0;
       }else{sx=ux*e.sp;sy=uy*e.sp;e.ang+=dt*(e.type==='tank'?.7:2.2)}
       const k2=1-Math.exp(-dt*(e.mode===2?30:5));e.vx+=(sx-e.vx)*k2;e.vy+=(sy-e.vy)*k2;
@@ -1146,9 +1146,9 @@ const G={
     if(this.phase==='spawn'){
       this.spawnT-=dt;
       if(this.spawnT<=0&&this.q.length){
-        const n=Math.min(this.q.length,1+(this.wave>3?1:0)+(Math.random()<.3?1:0));
+        const n=Math.min(this.q.length,1+(this.wave>1?1:0)+(this.wave>4?1:0)+(Math.random()<.35?1:0));
         for(let i=0;i<n;i++)this.mark(this.q.pop());
-        this.spawnT=Math.max(.38,1.15-this.wave*.07);
+        this.spawnT=Math.max(.36,1.05-this.wave*.07);
       }
       if(!this.q.length&&!this.mk.length&&!this.en.length){
         this.phase='rest';this.phaseT=2.1;banner('Cleared','Wave '+this.wave+' down');sfx('clear');
